@@ -14,6 +14,19 @@ public class StaffNameLabelUI : MonoBehaviour
     private StaffController _staff;
     private System.Action<StaffController> _onClickAction;
 
+    private void OnEnable()
+    {
+        UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged += RefreshName;
+        RefreshName(null);
+    }
+
+    private void OnDisable() => UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged -= RefreshName;
+
+    private void RefreshName(UnityEngine.Localization.Locale locale)
+    {
+        if (_staff != null && nameText != null) nameText.text = _staff.characterName;
+    }
+
     // Добавляем аргумент onClickAction
     public void Setup(StaffController staff, RoleColorDatabase colorDb, System.Action<StaffController> onClickAction)
     {

@@ -2840,5 +2840,2005 @@
     "ru": "Допустимый процент ошибок: {0}",
     "en": "Allowed error rate: {0}",
     "smart": true
+  },
+  {
+    "key": "staff_name.first.male.01.full",
+    "ru": "Тьядор",
+    "en": "Tyador"
+  },
+  {
+    "key": "staff_name.first.male.01.short",
+    "ru": "Тья",
+    "en": "Tya"
+  },
+  {
+    "key": "staff_name.first.male.01.diminutive",
+    "ru": "Тьян",
+    "en": "Tyan"
+  },
+  {
+    "key": "staff_name.first.male.02.full",
+    "ru": "Харрье",
+    "en": "Kharre"
+  },
+  {
+    "key": "staff_name.first.male.02.short",
+    "ru": "Харр",
+    "en": "Kharr"
+  },
+  {
+    "key": "staff_name.first.male.02.diminutive",
+    "ru": "Харри",
+    "en": "Kharri"
+  },
+  {
+    "key": "staff_name.first.male.03.full",
+    "ru": "Киентин",
+    "en": "Kientin"
+  },
+  {
+    "key": "staff_name.first.male.03.short",
+    "ru": "Киен",
+    "en": "Kien"
+  },
+  {
+    "key": "staff_name.first.male.03.diminutive",
+    "ru": "Кини",
+    "en": "Kini"
+  },
+  {
+    "key": "staff_name.first.male.04.full",
+    "ru": "Паксель",
+    "en": "Paksel"
+  },
+  {
+    "key": "staff_name.first.male.04.short",
+    "ru": "Пакс",
+    "en": "Paks"
+  },
+  {
+    "key": "staff_name.first.male.04.diminutive",
+    "ru": "Пакси",
+    "en": "Paksi"
+  },
+  {
+    "key": "staff_name.first.male.05.full",
+    "ru": "Лотарье",
+    "en": "Lotare"
+  },
+  {
+    "key": "staff_name.first.male.05.short",
+    "ru": "Лот",
+    "en": "Lot"
+  },
+  {
+    "key": "staff_name.first.male.05.diminutive",
+    "ru": "Лоти",
+    "en": "Loti"
+  },
+  {
+    "key": "staff_name.first.male.06.full",
+    "ru": "Геретн",
+    "en": "Geretn"
+  },
+  {
+    "key": "staff_name.first.male.06.short",
+    "ru": "Гере",
+    "en": "Gere"
+  },
+  {
+    "key": "staff_name.first.male.06.diminutive",
+    "ru": "Гери",
+    "en": "Geri"
+  },
+  {
+    "key": "staff_name.first.male.07.full",
+    "ru": "Эврат",
+    "en": "Evrat"
+  },
+  {
+    "key": "staff_name.first.male.07.short",
+    "ru": "Эвр",
+    "en": "Evr"
+  },
+  {
+    "key": "staff_name.first.male.07.diminutive",
+    "ru": "Эври",
+    "en": "Evri"
+  },
+  {
+    "key": "staff_name.first.male.08.full",
+    "ru": "Корван",
+    "en": "Korvan"
+  },
+  {
+    "key": "staff_name.first.male.08.short",
+    "ru": "Кор",
+    "en": "Kor"
+  },
+  {
+    "key": "staff_name.first.male.08.diminutive",
+    "ru": "Кори",
+    "en": "Kori"
+  },
+  {
+    "key": "staff_name.first.male.09.full",
+    "ru": "Элиант",
+    "en": "Eliant"
+  },
+  {
+    "key": "staff_name.first.male.09.short",
+    "ru": "Эли",
+    "en": "Eli"
+  },
+  {
+    "key": "staff_name.first.male.09.diminutive",
+    "ru": "Эли",
+    "en": "Eli"
+  },
+  {
+    "key": "staff_name.first.male.10.full",
+    "ru": "Ноласс",
+    "en": "Nolass"
+  },
+  {
+    "key": "staff_name.first.male.10.short",
+    "ru": "Нол",
+    "en": "Nol"
+  },
+  {
+    "key": "staff_name.first.male.10.diminutive",
+    "ru": "Ноли",
+    "en": "Noli"
+  },
+  {
+    "key": "staff_name.first.male.11.full",
+    "ru": "Дариен",
+    "en": "Darien"
+  },
+  {
+    "key": "staff_name.first.male.11.short",
+    "ru": "Дар",
+    "en": "Dar"
+  },
+  {
+    "key": "staff_name.first.male.11.diminutive",
+    "ru": "Дари",
+    "en": "Dari"
+  },
+  {
+    "key": "staff_name.first.male.12.full",
+    "ru": "Фавьен",
+    "en": "Faven"
+  },
+  {
+    "key": "staff_name.first.male.12.short",
+    "ru": "Фав",
+    "en": "Fav"
+  },
+  {
+    "key": "staff_name.first.male.12.diminutive",
+    "ru": "Фави",
+    "en": "Favi"
+  },
+  {
+    "key": "staff_name.first.male.13.full",
+    "ru": "Геркгор",
+    "en": "Gerkgor"
+  },
+  {
+    "key": "staff_name.first.male.13.short",
+    "ru": "Герк",
+    "en": "Gerk"
+  },
+  {
+    "key": "staff_name.first.male.13.diminutive",
+    "ru": "Герки",
+    "en": "Gerki"
+  },
+  {
+    "key": "staff_name.first.male.14.full",
+    "ru": "Изадер",
+    "en": "Izader"
+  },
+  {
+    "key": "staff_name.first.male.14.short",
+    "ru": "Иза",
+    "en": "Iza"
+  },
+  {
+    "key": "staff_name.first.male.14.diminutive",
+    "ru": "Изи",
+    "en": "Izi"
+  },
+  {
+    "key": "staff_name.first.male.15.full",
+    "ru": "Улиант",
+    "en": "Uliant"
+  },
+  {
+    "key": "staff_name.first.male.15.short",
+    "ru": "Ули",
+    "en": "Uli"
+  },
+  {
+    "key": "staff_name.first.male.15.diminutive",
+    "ru": "Ули",
+    "en": "Uli"
+  },
+  {
+    "key": "staff_name.first.male.16.full",
+    "ru": "Рауланд",
+    "en": "Rauland"
+  },
+  {
+    "key": "staff_name.first.male.16.short",
+    "ru": "Раул",
+    "en": "Raul"
+  },
+  {
+    "key": "staff_name.first.male.16.diminutive",
+    "ru": "Раули",
+    "en": "Rauli"
+  },
+  {
+    "key": "staff_name.first.male.17.full",
+    "ru": "Морианс",
+    "en": "Morians"
+  },
+  {
+    "key": "staff_name.first.male.17.short",
+    "ru": "Мори",
+    "en": "Mori"
+  },
+  {
+    "key": "staff_name.first.male.17.diminutive",
+    "ru": "Мори",
+    "en": "Mori"
+  },
+  {
+    "key": "staff_name.first.male.18.full",
+    "ru": "Кэллар",
+    "en": "Kellar"
+  },
+  {
+    "key": "staff_name.first.male.18.short",
+    "ru": "Кэлл",
+    "en": "Kell"
+  },
+  {
+    "key": "staff_name.first.male.18.diminutive",
+    "ru": "Кэлли",
+    "en": "Kelli"
+  },
+  {
+    "key": "staff_name.first.male.19.full",
+    "ru": "Орриан",
+    "en": "Orrian"
+  },
+  {
+    "key": "staff_name.first.male.19.short",
+    "ru": "Орр",
+    "en": "Orr"
+  },
+  {
+    "key": "staff_name.first.male.19.diminutive",
+    "ru": "Орри",
+    "en": "Orri"
+  },
+  {
+    "key": "staff_name.first.male.20.full",
+    "ru": "Сайлесс",
+    "en": "Sayless"
+  },
+  {
+    "key": "staff_name.first.male.20.short",
+    "ru": "Сай",
+    "en": "Say"
+  },
+  {
+    "key": "staff_name.first.male.20.diminutive",
+    "ru": "Сайли",
+    "en": "Sayli"
+  },
+  {
+    "key": "staff_name.first.male.21.full",
+    "ru": "Бальтар",
+    "en": "Baltar"
+  },
+  {
+    "key": "staff_name.first.male.21.short",
+    "ru": "Бал",
+    "en": "Bal"
+  },
+  {
+    "key": "staff_name.first.male.21.diminutive",
+    "ru": "Балли",
+    "en": "Balli"
+  },
+  {
+    "key": "staff_name.first.male.22.full",
+    "ru": "Верик",
+    "en": "Verik"
+  },
+  {
+    "key": "staff_name.first.male.22.short",
+    "ru": "Вер",
+    "en": "Ver"
+  },
+  {
+    "key": "staff_name.first.male.22.diminutive",
+    "ru": "Вери",
+    "en": "Veri"
+  },
+  {
+    "key": "staff_name.first.male.23.full",
+    "ru": "Гаррен",
+    "en": "Garren"
+  },
+  {
+    "key": "staff_name.first.male.23.short",
+    "ru": "Гар",
+    "en": "Gar"
+  },
+  {
+    "key": "staff_name.first.male.23.diminutive",
+    "ru": "Гарри",
+    "en": "Garri"
+  },
+  {
+    "key": "staff_name.first.male.24.full",
+    "ru": "Дерель",
+    "en": "Derel"
+  },
+  {
+    "key": "staff_name.first.male.24.short",
+    "ru": "Дер",
+    "en": "Der"
+  },
+  {
+    "key": "staff_name.first.male.24.diminutive",
+    "ru": "Дери",
+    "en": "Deri"
+  },
+  {
+    "key": "staff_name.first.male.25.full",
+    "ru": "Жервель",
+    "en": "Zhervel"
+  },
+  {
+    "key": "staff_name.first.male.25.short",
+    "ru": "Жер",
+    "en": "Zher"
+  },
+  {
+    "key": "staff_name.first.male.25.diminutive",
+    "ru": "Жери",
+    "en": "Zheri"
+  },
+  {
+    "key": "staff_name.first.male.26.full",
+    "ru": "Зигвар",
+    "en": "Zigvar"
+  },
+  {
+    "key": "staff_name.first.male.26.short",
+    "ru": "Зиг",
+    "en": "Zig"
+  },
+  {
+    "key": "staff_name.first.male.26.diminutive",
+    "ru": "Зиги",
+    "en": "Zigi"
+  },
+  {
+    "key": "staff_name.first.male.27.full",
+    "ru": "Ильмар",
+    "en": "Ilmar"
+  },
+  {
+    "key": "staff_name.first.male.27.short",
+    "ru": "Иль",
+    "en": "Il"
+  },
+  {
+    "key": "staff_name.first.male.27.diminutive",
+    "ru": "Ильми",
+    "en": "Ilmi"
+  },
+  {
+    "key": "staff_name.first.male.28.full",
+    "ru": "Клавиан",
+    "en": "Klavian"
+  },
+  {
+    "key": "staff_name.first.male.28.short",
+    "ru": "Клав",
+    "en": "Klav"
+  },
+  {
+    "key": "staff_name.first.male.28.diminutive",
+    "ru": "Клави",
+    "en": "Klavi"
+  },
+  {
+    "key": "staff_name.first.male.29.full",
+    "ru": "Ларвин",
+    "en": "Larvin"
+  },
+  {
+    "key": "staff_name.first.male.29.short",
+    "ru": "Лар",
+    "en": "Lar"
+  },
+  {
+    "key": "staff_name.first.male.29.diminutive",
+    "ru": "Лари",
+    "en": "Lari"
+  },
+  {
+    "key": "staff_name.first.male.30.full",
+    "ru": "Мельхиор",
+    "en": "Melkhior"
+  },
+  {
+    "key": "staff_name.first.male.30.short",
+    "ru": "Мель",
+    "en": "Mel"
+  },
+  {
+    "key": "staff_name.first.male.30.diminutive",
+    "ru": "Мелли",
+    "en": "Melli"
+  },
+  {
+    "key": "staff_name.first.male.31.full",
+    "ru": "Нервин",
+    "en": "Nervin"
+  },
+  {
+    "key": "staff_name.first.male.31.short",
+    "ru": "Нер",
+    "en": "Ner"
+  },
+  {
+    "key": "staff_name.first.male.31.diminutive",
+    "ru": "Нери",
+    "en": "Neri"
+  },
+  {
+    "key": "staff_name.first.male.32.full",
+    "ru": "Олафред",
+    "en": "Olafred"
+  },
+  {
+    "key": "staff_name.first.male.32.short",
+    "ru": "Ола",
+    "en": "Ola"
+  },
+  {
+    "key": "staff_name.first.male.32.diminutive",
+    "ru": "Оли",
+    "en": "Oli"
+  },
+  {
+    "key": "staff_name.first.male.33.full",
+    "ru": "Периваль",
+    "en": "Perival"
+  },
+  {
+    "key": "staff_name.first.male.33.short",
+    "ru": "Пер",
+    "en": "Per"
+  },
+  {
+    "key": "staff_name.first.male.33.diminutive",
+    "ru": "Пери",
+    "en": "Peri"
+  },
+  {
+    "key": "staff_name.first.male.34.full",
+    "ru": "Рейнарт",
+    "en": "Reynart"
+  },
+  {
+    "key": "staff_name.first.male.34.short",
+    "ru": "Рей",
+    "en": "Rey"
+  },
+  {
+    "key": "staff_name.first.male.34.diminutive",
+    "ru": "Рейни",
+    "en": "Reyni"
+  },
+  {
+    "key": "staff_name.first.male.35.full",
+    "ru": "Сильвестер",
+    "en": "Silvester"
+  },
+  {
+    "key": "staff_name.first.male.35.short",
+    "ru": "Силь",
+    "en": "Sil"
+  },
+  {
+    "key": "staff_name.first.male.35.diminutive",
+    "ru": "Силли",
+    "en": "Silli"
+  },
+  {
+    "key": "staff_name.first.male.36.full",
+    "ru": "Торвальд",
+    "en": "Torvald"
+  },
+  {
+    "key": "staff_name.first.male.36.short",
+    "ru": "Тор",
+    "en": "Tor"
+  },
+  {
+    "key": "staff_name.first.male.36.diminutive",
+    "ru": "Тори",
+    "en": "Tori"
+  },
+  {
+    "key": "staff_name.first.male.37.full",
+    "ru": "Ульфик",
+    "en": "Ulfik"
+  },
+  {
+    "key": "staff_name.first.male.37.short",
+    "ru": "Уль",
+    "en": "Ul"
+  },
+  {
+    "key": "staff_name.first.male.37.diminutive",
+    "ru": "Ульфи",
+    "en": "Ulfi"
+  },
+  {
+    "key": "staff_name.first.male.38.full",
+    "ru": "Фергюс",
+    "en": "Fergyus"
+  },
+  {
+    "key": "staff_name.first.male.38.short",
+    "ru": "Фер",
+    "en": "Fer"
+  },
+  {
+    "key": "staff_name.first.male.38.diminutive",
+    "ru": "Ферри",
+    "en": "Ferri"
+  },
+  {
+    "key": "staff_name.first.male.39.full",
+    "ru": "Хардиан",
+    "en": "Khardian"
+  },
+  {
+    "key": "staff_name.first.male.39.short",
+    "ru": "Хард",
+    "en": "Khard"
+  },
+  {
+    "key": "staff_name.first.male.39.diminutive",
+    "ru": "Харди",
+    "en": "Khardi"
+  },
+  {
+    "key": "staff_name.first.male.40.full",
+    "ru": "Эдварт",
+    "en": "Edvart"
+  },
+  {
+    "key": "staff_name.first.male.40.short",
+    "ru": "Эд",
+    "en": "Ed"
+  },
+  {
+    "key": "staff_name.first.male.40.diminutive",
+    "ru": "Эдди",
+    "en": "Eddi"
+  },
+  {
+    "key": "staff_name.first.female.01.full",
+    "ru": "Хельнара",
+    "en": "Khelnara"
+  },
+  {
+    "key": "staff_name.first.female.01.short",
+    "ru": "Хель",
+    "en": "Khel"
+  },
+  {
+    "key": "staff_name.first.female.01.diminutive",
+    "ru": "Хельна",
+    "en": "Khelna"
+  },
+  {
+    "key": "staff_name.first.female.02.full",
+    "ru": "Геретна",
+    "en": "Geretna"
+  },
+  {
+    "key": "staff_name.first.female.02.short",
+    "ru": "Гере",
+    "en": "Gere"
+  },
+  {
+    "key": "staff_name.first.female.02.diminutive",
+    "ru": "Герет",
+    "en": "Geret"
+  },
+  {
+    "key": "staff_name.first.female.03.full",
+    "ru": "Лизбиет",
+    "en": "Lizbiet"
+  },
+  {
+    "key": "staff_name.first.female.03.short",
+    "ru": "Лиз",
+    "en": "Liz"
+  },
+  {
+    "key": "staff_name.first.female.03.diminutive",
+    "ru": "Лиззи",
+    "en": "Lizzi"
+  },
+  {
+    "key": "staff_name.first.female.04.full",
+    "ru": "Катриния",
+    "en": "Katriniya"
+  },
+  {
+    "key": "staff_name.first.female.04.short",
+    "ru": "Кат",
+    "en": "Kat"
+  },
+  {
+    "key": "staff_name.first.female.04.diminutive",
+    "ru": "Катри",
+    "en": "Katri"
+  },
+  {
+    "key": "staff_name.first.female.05.full",
+    "ru": "Мирана",
+    "en": "Mirana"
+  },
+  {
+    "key": "staff_name.first.female.05.short",
+    "ru": "Мир",
+    "en": "Mir"
+  },
+  {
+    "key": "staff_name.first.female.05.diminutive",
+    "ru": "Мири",
+    "en": "Miri"
+  },
+  {
+    "key": "staff_name.first.female.06.full",
+    "ru": "Эларан",
+    "en": "Elaran"
+  },
+  {
+    "key": "staff_name.first.female.06.short",
+    "ru": "Эла",
+    "en": "Ela"
+  },
+  {
+    "key": "staff_name.first.female.06.diminutive",
+    "ru": "Элли",
+    "en": "Elli"
+  },
+  {
+    "key": "staff_name.first.female.07.full",
+    "ru": "Бриара",
+    "en": "Briara"
+  },
+  {
+    "key": "staff_name.first.female.07.short",
+    "ru": "Бри",
+    "en": "Bri"
+  },
+  {
+    "key": "staff_name.first.female.07.diminutive",
+    "ru": "Бриа",
+    "en": "Bria"
+  },
+  {
+    "key": "staff_name.first.female.08.full",
+    "ru": "Каллистра",
+    "en": "Kallistra"
+  },
+  {
+    "key": "staff_name.first.female.08.short",
+    "ru": "Калл",
+    "en": "Kall"
+  },
+  {
+    "key": "staff_name.first.female.08.diminutive",
+    "ru": "Калли",
+    "en": "Kalli"
+  },
+  {
+    "key": "staff_name.first.female.09.full",
+    "ru": "Дарьела",
+    "en": "Darela"
+  },
+  {
+    "key": "staff_name.first.female.09.short",
+    "ru": "Дар",
+    "en": "Dar"
+  },
+  {
+    "key": "staff_name.first.female.09.diminutive",
+    "ru": "Дари",
+    "en": "Dari"
+  },
+  {
+    "key": "staff_name.first.female.10.full",
+    "ru": "Фьора",
+    "en": "Fora"
+  },
+  {
+    "key": "staff_name.first.female.10.short",
+    "ru": "Фьо",
+    "en": "Fo"
+  },
+  {
+    "key": "staff_name.first.female.10.diminutive",
+    "ru": "Фьори",
+    "en": "Fori"
+  },
+  {
+    "key": "staff_name.first.female.11.full",
+    "ru": "Гретина",
+    "en": "Gretina"
+  },
+  {
+    "key": "staff_name.first.female.11.short",
+    "ru": "Гре",
+    "en": "Gre"
+  },
+  {
+    "key": "staff_name.first.female.11.diminutive",
+    "ru": "Грети",
+    "en": "Greti"
+  },
+  {
+    "key": "staff_name.first.female.12.full",
+    "ru": "Изольдра",
+    "en": "Izoldra"
+  },
+  {
+    "key": "staff_name.first.female.12.short",
+    "ru": "Изо",
+    "en": "Izo"
+  },
+  {
+    "key": "staff_name.first.female.12.diminutive",
+    "ru": "Иззи",
+    "en": "Izzi"
+  },
+  {
+    "key": "staff_name.first.female.13.full",
+    "ru": "Улиена",
+    "en": "Uliena"
+  },
+  {
+    "key": "staff_name.first.female.13.short",
+    "ru": "Ули",
+    "en": "Uli"
+  },
+  {
+    "key": "staff_name.first.female.13.diminutive",
+    "ru": "Ули",
+    "en": "Uli"
+  },
+  {
+    "key": "staff_name.first.female.14.full",
+    "ru": "Кэтриэла",
+    "en": "Ketriela"
+  },
+  {
+    "key": "staff_name.first.female.14.short",
+    "ru": "Кэт",
+    "en": "Ket"
+  },
+  {
+    "key": "staff_name.first.female.14.diminutive",
+    "ru": "Кэти",
+    "en": "Keti"
+  },
+  {
+    "key": "staff_name.first.female.15.full",
+    "ru": "Нарида",
+    "en": "Narida"
+  },
+  {
+    "key": "staff_name.first.female.15.short",
+    "ru": "Над",
+    "en": "Nad"
+  },
+  {
+    "key": "staff_name.first.female.15.diminutive",
+    "ru": "Нади",
+    "en": "Nadi"
+  },
+  {
+    "key": "staff_name.first.female.16.full",
+    "ru": "Одеррия",
+    "en": "Oderriya"
+  },
+  {
+    "key": "staff_name.first.female.16.short",
+    "ru": "Оде",
+    "en": "Ode"
+  },
+  {
+    "key": "staff_name.first.female.16.diminutive",
+    "ru": "Оди",
+    "en": "Odi"
+  },
+  {
+    "key": "staff_name.first.female.17.full",
+    "ru": "Лиран",
+    "en": "Liran"
+  },
+  {
+    "key": "staff_name.first.female.17.short",
+    "ru": "Лир",
+    "en": "Lir"
+  },
+  {
+    "key": "staff_name.first.female.17.diminutive",
+    "ru": "Лири",
+    "en": "Liri"
+  },
+  {
+    "key": "staff_name.first.female.18.full",
+    "ru": "Парла",
+    "en": "Parla"
+  },
+  {
+    "key": "staff_name.first.female.18.short",
+    "ru": "Пар",
+    "en": "Par"
+  },
+  {
+    "key": "staff_name.first.female.18.diminutive",
+    "ru": "Парли",
+    "en": "Parli"
+  },
+  {
+    "key": "staff_name.first.female.19.full",
+    "ru": "Кавина",
+    "en": "Kavina"
+  },
+  {
+    "key": "staff_name.first.female.19.short",
+    "ru": "Кав",
+    "en": "Kav"
+  },
+  {
+    "key": "staff_name.first.female.19.diminutive",
+    "ru": "Кави",
+    "en": "Kavi"
+  },
+  {
+    "key": "staff_name.first.female.20.full",
+    "ru": "Серафен",
+    "en": "Serafen"
+  },
+  {
+    "key": "staff_name.first.female.20.short",
+    "ru": "Сера",
+    "en": "Sera"
+  },
+  {
+    "key": "staff_name.first.female.20.diminutive",
+    "ru": "Сери",
+    "en": "Seri"
+  },
+  {
+    "key": "staff_name.first.female.21.full",
+    "ru": "Авелина",
+    "en": "Avelina"
+  },
+  {
+    "key": "staff_name.first.female.21.short",
+    "ru": "Аве",
+    "en": "Ave"
+  },
+  {
+    "key": "staff_name.first.female.21.diminutive",
+    "ru": "Ави",
+    "en": "Avi"
+  },
+  {
+    "key": "staff_name.first.female.22.full",
+    "ru": "Береника",
+    "en": "Berenika"
+  },
+  {
+    "key": "staff_name.first.female.22.short",
+    "ru": "Бер",
+    "en": "Ber"
+  },
+  {
+    "key": "staff_name.first.female.22.diminutive",
+    "ru": "Бери",
+    "en": "Beri"
+  },
+  {
+    "key": "staff_name.first.female.23.full",
+    "ru": "Вивьена",
+    "en": "Vivena"
+  },
+  {
+    "key": "staff_name.first.female.23.short",
+    "ru": "Вив",
+    "en": "Viv"
+  },
+  {
+    "key": "staff_name.first.female.23.diminutive",
+    "ru": "Виви",
+    "en": "Vivi"
+  },
+  {
+    "key": "staff_name.first.female.24.full",
+    "ru": "Глориана",
+    "en": "Gloriana"
+  },
+  {
+    "key": "staff_name.first.female.24.short",
+    "ru": "Гло",
+    "en": "Glo"
+  },
+  {
+    "key": "staff_name.first.female.24.diminutive",
+    "ru": "Глори",
+    "en": "Glori"
+  },
+  {
+    "key": "staff_name.first.female.25.full",
+    "ru": "Дезирея",
+    "en": "Dezireya"
+  },
+  {
+    "key": "staff_name.first.female.25.short",
+    "ru": "Дез",
+    "en": "Dez"
+  },
+  {
+    "key": "staff_name.first.female.25.diminutive",
+    "ru": "Дези",
+    "en": "Dezi"
+  },
+  {
+    "key": "staff_name.first.female.26.full",
+    "ru": "Женева",
+    "en": "Zheneva"
+  },
+  {
+    "key": "staff_name.first.female.26.short",
+    "ru": "Жен",
+    "en": "Zhen"
+  },
+  {
+    "key": "staff_name.first.female.26.diminutive",
+    "ru": "Жени",
+    "en": "Zheni"
+  },
+  {
+    "key": "staff_name.first.female.27.full",
+    "ru": "Ильвира",
+    "en": "Ilvira"
+  },
+  {
+    "key": "staff_name.first.female.27.short",
+    "ru": "Иль",
+    "en": "Il"
+  },
+  {
+    "key": "staff_name.first.female.27.diminutive",
+    "ru": "Ильви",
+    "en": "Ilvi"
+  },
+  {
+    "key": "staff_name.first.female.28.full",
+    "ru": "Кларисса",
+    "en": "Klarissa"
+  },
+  {
+    "key": "staff_name.first.female.28.short",
+    "ru": "Клар",
+    "en": "Klar"
+  },
+  {
+    "key": "staff_name.first.female.28.diminutive",
+    "ru": "Клари",
+    "en": "Klari"
+  },
+  {
+    "key": "staff_name.first.female.29.full",
+    "ru": "Лоретта",
+    "en": "Loretta"
+  },
+  {
+    "key": "staff_name.first.female.29.short",
+    "ru": "Лор",
+    "en": "Lor"
+  },
+  {
+    "key": "staff_name.first.female.29.diminutive",
+    "ru": "Лори",
+    "en": "Lori"
+  },
+  {
+    "key": "staff_name.first.female.30.full",
+    "ru": "Марселла",
+    "en": "Marsella"
+  },
+  {
+    "key": "staff_name.first.female.30.short",
+    "ru": "Марс",
+    "en": "Mars"
+  },
+  {
+    "key": "staff_name.first.female.30.diminutive",
+    "ru": "Марси",
+    "en": "Marsi"
+  },
+  {
+    "key": "staff_name.first.female.31.full",
+    "ru": "Октавия",
+    "en": "Oktaviya"
+  },
+  {
+    "key": "staff_name.first.female.31.short",
+    "ru": "Окта",
+    "en": "Okta"
+  },
+  {
+    "key": "staff_name.first.female.31.diminutive",
+    "ru": "Окти",
+    "en": "Okti"
+  },
+  {
+    "key": "staff_name.first.female.32.full",
+    "ru": "Петрунелла",
+    "en": "Petrunella"
+  },
+  {
+    "key": "staff_name.first.female.32.short",
+    "ru": "Пет",
+    "en": "Pet"
+  },
+  {
+    "key": "staff_name.first.female.32.diminutive",
+    "ru": "Петти",
+    "en": "Petti"
+  },
+  {
+    "key": "staff_name.first.female.33.full",
+    "ru": "Фредерика",
+    "en": "Frederika"
+  },
+  {
+    "key": "staff_name.first.female.33.short",
+    "ru": "Фред",
+    "en": "Fred"
+  },
+  {
+    "key": "staff_name.first.female.33.diminutive",
+    "ru": "Фреди",
+    "en": "Fredi"
+  },
+  {
+    "key": "staff_name.first.female.34.full",
+    "ru": "Целестина",
+    "en": "Tselestina"
+  },
+  {
+    "key": "staff_name.first.female.34.short",
+    "ru": "Целе",
+    "en": "Tsele"
+  },
+  {
+    "key": "staff_name.first.female.34.diminutive",
+    "ru": "Цели",
+    "en": "Tseli"
+  },
+  {
+    "key": "staff_name.first.female.35.full",
+    "ru": "Терезия",
+    "en": "Tereziya"
+  },
+  {
+    "key": "staff_name.first.female.35.short",
+    "ru": "Тер",
+    "en": "Ter"
+  },
+  {
+    "key": "staff_name.first.female.35.diminutive",
+    "ru": "Тери",
+    "en": "Teri"
+  },
+  {
+    "key": "staff_name.first.female.36.full",
+    "ru": "Урсула",
+    "en": "Ursula"
+  },
+  {
+    "key": "staff_name.first.female.36.short",
+    "ru": "Урс",
+    "en": "Urs"
+  },
+  {
+    "key": "staff_name.first.female.36.diminutive",
+    "ru": "Урси",
+    "en": "Ursi"
+  },
+  {
+    "key": "staff_name.first.female.37.full",
+    "ru": "Виолетта",
+    "en": "Violetta"
+  },
+  {
+    "key": "staff_name.first.female.37.short",
+    "ru": "Вио",
+    "en": "Vio"
+  },
+  {
+    "key": "staff_name.first.female.37.diminutive",
+    "ru": "Виоли",
+    "en": "Violi"
+  },
+  {
+    "key": "staff_name.first.female.38.full",
+    "ru": "Розалин",
+    "en": "Rozalin"
+  },
+  {
+    "key": "staff_name.first.female.38.short",
+    "ru": "Роз",
+    "en": "Roz"
+  },
+  {
+    "key": "staff_name.first.female.38.diminutive",
+    "ru": "Рози",
+    "en": "Rozi"
+  },
+  {
+    "key": "staff_name.first.female.39.full",
+    "ru": "Стеллара",
+    "en": "Stellara"
+  },
+  {
+    "key": "staff_name.first.female.39.short",
+    "ru": "Стел",
+    "en": "Stel"
+  },
+  {
+    "key": "staff_name.first.female.39.diminutive",
+    "ru": "Стелли",
+    "en": "Stelli"
+  },
+  {
+    "key": "staff_name.first.female.40.full",
+    "ru": "Эльзара",
+    "en": "Elzara"
+  },
+  {
+    "key": "staff_name.first.female.40.short",
+    "ru": "Эль",
+    "en": "El"
+  },
+  {
+    "key": "staff_name.first.female.40.diminutive",
+    "ru": "Эльзи",
+    "en": "Elzi"
+  },
+  {
+    "key": "staff_name.last.01.male",
+    "ru": "Мюллар",
+    "en": "Myullar"
+  },
+  {
+    "key": "staff_name.last.01.female",
+    "ru": "Мюллара",
+    "en": "Myullara"
+  },
+  {
+    "key": "staff_name.last.02.male",
+    "ru": "Шмильт",
+    "en": "Shmilt"
+  },
+  {
+    "key": "staff_name.last.02.female",
+    "ru": "Шмильта",
+    "en": "Shmilta"
+  },
+  {
+    "key": "staff_name.last.03.male",
+    "ru": "Шнайдар",
+    "en": "Shnaydar"
+  },
+  {
+    "key": "staff_name.last.03.female",
+    "ru": "Шнайдара",
+    "en": "Shnaydara"
+  },
+  {
+    "key": "staff_name.last.04.male",
+    "ru": "Фишар",
+    "en": "Fishar"
+  },
+  {
+    "key": "staff_name.last.04.female",
+    "ru": "Фишара",
+    "en": "Fishara"
+  },
+  {
+    "key": "staff_name.last.05.male",
+    "ru": "Вебен",
+    "en": "Veben"
+  },
+  {
+    "key": "staff_name.last.05.female",
+    "ru": "Вебена",
+    "en": "Vebena"
+  },
+  {
+    "key": "staff_name.last.06.male",
+    "ru": "Вагнар",
+    "en": "Vagnar"
+  },
+  {
+    "key": "staff_name.last.06.female",
+    "ru": "Вагнара",
+    "en": "Vagnara"
+  },
+  {
+    "key": "staff_name.last.07.male",
+    "ru": "Беккен",
+    "en": "Bekken"
+  },
+  {
+    "key": "staff_name.last.07.female",
+    "ru": "Беккена",
+    "en": "Bekkena"
+  },
+  {
+    "key": "staff_name.last.08.male",
+    "ru": "Хоффмар",
+    "en": "Khoffmar"
+  },
+  {
+    "key": "staff_name.last.08.female",
+    "ru": "Хоффмара",
+    "en": "Khoffmara"
+  },
+  {
+    "key": "staff_name.last.09.male",
+    "ru": "Шефен",
+    "en": "Shefen"
+  },
+  {
+    "key": "staff_name.last.09.female",
+    "ru": "Шефена",
+    "en": "Shefena"
+  },
+  {
+    "key": "staff_name.last.10.male",
+    "ru": "Кохен",
+    "en": "Kokhen"
+  },
+  {
+    "key": "staff_name.last.10.female",
+    "ru": "Кохена",
+    "en": "Kokhena"
+  },
+  {
+    "key": "staff_name.last.11.male",
+    "ru": "Баулар",
+    "en": "Baular"
+  },
+  {
+    "key": "staff_name.last.11.female",
+    "ru": "Баулара",
+    "en": "Baulara"
+  },
+  {
+    "key": "staff_name.last.12.male",
+    "ru": "Рихтар",
+    "en": "Rikhtar"
+  },
+  {
+    "key": "staff_name.last.12.female",
+    "ru": "Рихтара",
+    "en": "Rikhtara"
+  },
+  {
+    "key": "staff_name.last.13.male",
+    "ru": "Клайнен",
+    "en": "Klaynen"
+  },
+  {
+    "key": "staff_name.last.13.female",
+    "ru": "Клайнена",
+    "en": "Klaynena"
+  },
+  {
+    "key": "staff_name.last.14.male",
+    "ru": "Вольфар",
+    "en": "Volfar"
+  },
+  {
+    "key": "staff_name.last.14.female",
+    "ru": "Вольфара",
+    "en": "Volfara"
+  },
+  {
+    "key": "staff_name.last.15.male",
+    "ru": "Шрёдар",
+    "en": "Shryodar"
+  },
+  {
+    "key": "staff_name.last.15.female",
+    "ru": "Шрёдара",
+    "en": "Shryodara"
+  },
+  {
+    "key": "staff_name.last.16.male",
+    "ru": "Ноймар",
+    "en": "Noymar"
+  },
+  {
+    "key": "staff_name.last.16.female",
+    "ru": "Ноймара",
+    "en": "Noymara"
+  },
+  {
+    "key": "staff_name.last.17.male",
+    "ru": "Шварцен",
+    "en": "Shvartsen"
+  },
+  {
+    "key": "staff_name.last.17.female",
+    "ru": "Шварцена",
+    "en": "Shvartsena"
+  },
+  {
+    "key": "staff_name.last.18.male",
+    "ru": "Циммермар",
+    "en": "Tsimmermar"
+  },
+  {
+    "key": "staff_name.last.18.female",
+    "ru": "Циммермара",
+    "en": "Tsimmermara"
+  },
+  {
+    "key": "staff_name.last.19.male",
+    "ru": "Браунен",
+    "en": "Braunen"
+  },
+  {
+    "key": "staff_name.last.19.female",
+    "ru": "Браунена",
+    "en": "Braunena"
+  },
+  {
+    "key": "staff_name.last.20.male",
+    "ru": "Крюген",
+    "en": "Kryugen"
+  },
+  {
+    "key": "staff_name.last.20.female",
+    "ru": "Крюгена",
+    "en": "Kryugena"
+  },
+  {
+    "key": "staff_name.last.21.male",
+    "ru": "Хартмар",
+    "en": "Khartmar"
+  },
+  {
+    "key": "staff_name.last.21.female",
+    "ru": "Хартмара",
+    "en": "Khartmara"
+  },
+  {
+    "key": "staff_name.last.22.male",
+    "ru": "Ланген",
+    "en": "Langen"
+  },
+  {
+    "key": "staff_name.last.22.female",
+    "ru": "Лангена",
+    "en": "Langena"
+  },
+  {
+    "key": "staff_name.last.23.male",
+    "ru": "Вернар",
+    "en": "Vernar"
+  },
+  {
+    "key": "staff_name.last.23.female",
+    "ru": "Вернара",
+    "en": "Vernara"
+  },
+  {
+    "key": "staff_name.last.24.male",
+    "ru": "Краузар",
+    "en": "Krauzar"
+  },
+  {
+    "key": "staff_name.last.24.female",
+    "ru": "Краузара",
+    "en": "Krauzara"
+  },
+  {
+    "key": "staff_name.last.25.male",
+    "ru": "Мейар",
+    "en": "Meyar"
+  },
+  {
+    "key": "staff_name.last.25.female",
+    "ru": "Мейара",
+    "en": "Meyara"
+  },
+  {
+    "key": "staff_name.last.26.male",
+    "ru": "Лемар",
+    "en": "Lemar"
+  },
+  {
+    "key": "staff_name.last.26.female",
+    "ru": "Лемара",
+    "en": "Lemara"
+  },
+  {
+    "key": "staff_name.last.27.male",
+    "ru": "Шульцар",
+    "en": "Shultsar"
+  },
+  {
+    "key": "staff_name.last.27.female",
+    "ru": "Шульцара",
+    "en": "Shultsara"
+  },
+  {
+    "key": "staff_name.last.28.male",
+    "ru": "Майар",
+    "en": "Mayar"
+  },
+  {
+    "key": "staff_name.last.28.female",
+    "ru": "Майара",
+    "en": "Mayara"
+  },
+  {
+    "key": "staff_name.last.29.male",
+    "ru": "Кёлар",
+    "en": "Kyolar"
+  },
+  {
+    "key": "staff_name.last.29.female",
+    "ru": "Кёлара",
+    "en": "Kyolara"
+  },
+  {
+    "key": "staff_name.last.30.male",
+    "ru": "Херрмар",
+    "en": "Kherrmar"
+  },
+  {
+    "key": "staff_name.last.30.female",
+    "ru": "Херрмара",
+    "en": "Kherrmara"
+  },
+  {
+    "key": "staff_name.last.31.male",
+    "ru": "Кёнигар",
+    "en": "Kyonigar"
+  },
+  {
+    "key": "staff_name.last.31.female",
+    "ru": "Кёнигара",
+    "en": "Kyonigara"
+  },
+  {
+    "key": "staff_name.last.32.male",
+    "ru": "Вальтар",
+    "en": "Valtar"
+  },
+  {
+    "key": "staff_name.last.32.female",
+    "ru": "Вальтара",
+    "en": "Valtara"
+  },
+  {
+    "key": "staff_name.last.33.male",
+    "ru": "Хубар",
+    "en": "Khubar"
+  },
+  {
+    "key": "staff_name.last.33.female",
+    "ru": "Хубара",
+    "en": "Khubara"
+  },
+  {
+    "key": "staff_name.last.34.male",
+    "ru": "Кайзар",
+    "en": "Kayzar"
+  },
+  {
+    "key": "staff_name.last.34.female",
+    "ru": "Кайзара",
+    "en": "Kayzara"
+  },
+  {
+    "key": "staff_name.last.35.male",
+    "ru": "Фуксен",
+    "en": "Fuksen"
+  },
+  {
+    "key": "staff_name.last.35.female",
+    "ru": "Фуксена",
+    "en": "Fuksena"
+  },
+  {
+    "key": "staff_name.last.36.male",
+    "ru": "Петерсан",
+    "en": "Petersan"
+  },
+  {
+    "key": "staff_name.last.36.female",
+    "ru": "Петерсана",
+    "en": "Petersana"
+  },
+  {
+    "key": "staff_name.last.37.male",
+    "ru": "Циглар",
+    "en": "Tsiglar"
+  },
+  {
+    "key": "staff_name.last.37.female",
+    "ru": "Циглара",
+    "en": "Tsiglara"
+  },
+  {
+    "key": "staff_name.last.38.male",
+    "ru": "Дорн",
+    "en": "Dorn"
+  },
+  {
+    "key": "staff_name.last.38.female",
+    "ru": "Дорна",
+    "en": "Dorna"
+  },
+  {
+    "key": "staff_name.last.39.male",
+    "ru": "Эссерн",
+    "en": "Essern"
+  },
+  {
+    "key": "staff_name.last.39.female",
+    "ru": "Эссерна",
+    "en": "Esserna"
+  },
+  {
+    "key": "staff_name.last.40.male",
+    "ru": "Йенссен",
+    "en": "Yenssen"
+  },
+  {
+    "key": "staff_name.last.40.female",
+    "ru": "Йенссена",
+    "en": "Yenssena"
+  },
+  {
+    "key": "staff_name.patronymic.male.01",
+    "ru": "Тьядорзан",
+    "en": "Tyadorzan"
+  },
+  {
+    "key": "staff_name.patronymic.male.02",
+    "ru": "Харрьезан",
+    "en": "Kharrezan"
+  },
+  {
+    "key": "staff_name.patronymic.male.03",
+    "ru": "Киентинзан",
+    "en": "Kientinzan"
+  },
+  {
+    "key": "staff_name.patronymic.male.04",
+    "ru": "Паксельзан",
+    "en": "Pakselzan"
+  },
+  {
+    "key": "staff_name.patronymic.male.05",
+    "ru": "Лотарьезан",
+    "en": "Lotarezan"
+  },
+  {
+    "key": "staff_name.patronymic.male.06",
+    "ru": "Геретнзан",
+    "en": "Geretnzan"
+  },
+  {
+    "key": "staff_name.patronymic.male.07",
+    "ru": "Эвратзан",
+    "en": "Evratzan"
+  },
+  {
+    "key": "staff_name.patronymic.male.08",
+    "ru": "Корванзан",
+    "en": "Korvanzan"
+  },
+  {
+    "key": "staff_name.patronymic.male.09",
+    "ru": "Элиантзан",
+    "en": "Eliantzan"
+  },
+  {
+    "key": "staff_name.patronymic.male.10",
+    "ru": "Нолассзан",
+    "en": "Nolasszan"
+  },
+  {
+    "key": "staff_name.patronymic.male.11",
+    "ru": "Тьядсор",
+    "en": "Tyadsor"
+  },
+  {
+    "key": "staff_name.patronymic.male.12",
+    "ru": "Харрсор",
+    "en": "Kharrsor"
+  },
+  {
+    "key": "staff_name.patronymic.male.13",
+    "ru": "Киентсор",
+    "en": "Kientsor"
+  },
+  {
+    "key": "staff_name.patronymic.male.14",
+    "ru": "Пакссор",
+    "en": "Pakssor"
+  },
+  {
+    "key": "staff_name.patronymic.male.15",
+    "ru": "Лотарсор",
+    "en": "Lotarsor"
+  },
+  {
+    "key": "staff_name.patronymic.male.16",
+    "ru": "Геретсор",
+    "en": "Geretsor"
+  },
+  {
+    "key": "staff_name.patronymic.male.17",
+    "ru": "Эвратсор",
+    "en": "Evratsor"
+  },
+  {
+    "key": "staff_name.patronymic.male.18",
+    "ru": "Корвансор",
+    "en": "Korvansor"
+  },
+  {
+    "key": "staff_name.patronymic.male.19",
+    "ru": "Тьялу",
+    "en": "Tyalu"
+  },
+  {
+    "key": "staff_name.patronymic.male.20",
+    "ru": "Харлу",
+    "en": "Kharlu"
+  },
+  {
+    "key": "staff_name.patronymic.male.21",
+    "ru": "Киенлу",
+    "en": "Kienlu"
+  },
+  {
+    "key": "staff_name.patronymic.male.22",
+    "ru": "Паклу",
+    "en": "Paklu"
+  },
+  {
+    "key": "staff_name.patronymic.male.23",
+    "ru": "Лоталу",
+    "en": "Lotalu"
+  },
+  {
+    "key": "staff_name.patronymic.male.24",
+    "ru": "Герелу",
+    "en": "Gerelu"
+  },
+  {
+    "key": "staff_name.patronymic.male.25",
+    "ru": "Эвралу",
+    "en": "Evralu"
+  },
+  {
+    "key": "staff_name.patronymic.male.26",
+    "ru": "Корвалу",
+    "en": "Korvalu"
+  },
+  {
+    "key": "staff_name.patronymic.male.27",
+    "ru": "Тьядар",
+    "en": "Tyadar"
+  },
+  {
+    "key": "staff_name.patronymic.male.28",
+    "ru": "Харрар",
+    "en": "Kharrar"
+  },
+  {
+    "key": "staff_name.patronymic.male.29",
+    "ru": "Киентар",
+    "en": "Kientar"
+  },
+  {
+    "key": "staff_name.patronymic.male.30",
+    "ru": "Паксар",
+    "en": "Paksar"
+  },
+  {
+    "key": "staff_name.patronymic.male.31",
+    "ru": "Лотарар",
+    "en": "Lotarar"
+  },
+  {
+    "key": "staff_name.patronymic.male.32",
+    "ru": "Геретар",
+    "en": "Geretar"
+  },
+  {
+    "key": "staff_name.patronymic.male.33",
+    "ru": "Эвратар",
+    "en": "Evratar"
+  },
+  {
+    "key": "staff_name.patronymic.male.34",
+    "ru": "Корванар",
+    "en": "Korvanar"
+  },
+  {
+    "key": "staff_name.patronymic.male.35",
+    "ru": "Тьядор",
+    "en": "Tyador"
+  },
+  {
+    "key": "staff_name.patronymic.male.36",
+    "ru": "Харрье",
+    "en": "Kharre"
+  },
+  {
+    "key": "staff_name.patronymic.male.37",
+    "ru": "Киентин",
+    "en": "Kientin"
+  },
+  {
+    "key": "staff_name.patronymic.male.38",
+    "ru": "Паксель",
+    "en": "Paksel"
+  },
+  {
+    "key": "staff_name.patronymic.male.39",
+    "ru": "Лотарье",
+    "en": "Lotare"
+  },
+  {
+    "key": "staff_name.patronymic.male.40",
+    "ru": "Геретн",
+    "en": "Geretn"
+  },
+  {
+    "key": "staff_name.patronymic.female.01",
+    "ru": "Тьядорзанна",
+    "en": "Tyadorzanna"
+  },
+  {
+    "key": "staff_name.patronymic.female.02",
+    "ru": "Харрьезанна",
+    "en": "Kharrezanna"
+  },
+  {
+    "key": "staff_name.patronymic.female.03",
+    "ru": "Киентинзанна",
+    "en": "Kientinzanna"
+  },
+  {
+    "key": "staff_name.patronymic.female.04",
+    "ru": "Паксельзанна",
+    "en": "Pakselzanna"
+  },
+  {
+    "key": "staff_name.patronymic.female.05",
+    "ru": "Лотарьезанна",
+    "en": "Lotarezanna"
+  },
+  {
+    "key": "staff_name.patronymic.female.06",
+    "ru": "Геретнзанна",
+    "en": "Geretnzanna"
+  },
+  {
+    "key": "staff_name.patronymic.female.07",
+    "ru": "Эвратзанна",
+    "en": "Evratzanna"
+  },
+  {
+    "key": "staff_name.patronymic.female.08",
+    "ru": "Корванзанна",
+    "en": "Korvanzanna"
+  },
+  {
+    "key": "staff_name.patronymic.female.09",
+    "ru": "Элиантзанна",
+    "en": "Eliantzanna"
+  },
+  {
+    "key": "staff_name.patronymic.female.10",
+    "ru": "Нолассзанна",
+    "en": "Nolasszanna"
+  },
+  {
+    "key": "staff_name.patronymic.female.11",
+    "ru": "Тьядсора",
+    "en": "Tyadsora"
+  },
+  {
+    "key": "staff_name.patronymic.female.12",
+    "ru": "Харрсора",
+    "en": "Kharrsora"
+  },
+  {
+    "key": "staff_name.patronymic.female.13",
+    "ru": "Киентсора",
+    "en": "Kientsora"
+  },
+  {
+    "key": "staff_name.patronymic.female.14",
+    "ru": "Пакссора",
+    "en": "Pakssora"
+  },
+  {
+    "key": "staff_name.patronymic.female.15",
+    "ru": "Лотарсора",
+    "en": "Lotarsora"
+  },
+  {
+    "key": "staff_name.patronymic.female.16",
+    "ru": "Геретсора",
+    "en": "Geretsora"
+  },
+  {
+    "key": "staff_name.patronymic.female.17",
+    "ru": "Эвратсора",
+    "en": "Evratsora"
+  },
+  {
+    "key": "staff_name.patronymic.female.18",
+    "ru": "Корвансора",
+    "en": "Korvansora"
+  },
+  {
+    "key": "staff_name.patronymic.female.19",
+    "ru": "Тьяла",
+    "en": "Tyala"
+  },
+  {
+    "key": "staff_name.patronymic.female.20",
+    "ru": "Харла",
+    "en": "Kharla"
+  },
+  {
+    "key": "staff_name.patronymic.female.21",
+    "ru": "Киенла",
+    "en": "Kienla"
+  },
+  {
+    "key": "staff_name.patronymic.female.22",
+    "ru": "Пакла",
+    "en": "Pakla"
+  },
+  {
+    "key": "staff_name.patronymic.female.23",
+    "ru": "Лотала",
+    "en": "Lotala"
+  },
+  {
+    "key": "staff_name.patronymic.female.24",
+    "ru": "Герела",
+    "en": "Gerela"
+  },
+  {
+    "key": "staff_name.patronymic.female.25",
+    "ru": "Эврала",
+    "en": "Evrala"
+  },
+  {
+    "key": "staff_name.patronymic.female.26",
+    "ru": "Корвала",
+    "en": "Korvala"
+  },
+  {
+    "key": "staff_name.patronymic.female.27",
+    "ru": "Тьядара",
+    "en": "Tyadara"
+  },
+  {
+    "key": "staff_name.patronymic.female.28",
+    "ru": "Харрара",
+    "en": "Kharrara"
+  },
+  {
+    "key": "staff_name.patronymic.female.29",
+    "ru": "Киентара",
+    "en": "Kientara"
+  },
+  {
+    "key": "staff_name.patronymic.female.30",
+    "ru": "Паксара",
+    "en": "Paksara"
+  },
+  {
+    "key": "staff_name.patronymic.female.31",
+    "ru": "Лотарара",
+    "en": "Lotarara"
+  },
+  {
+    "key": "staff_name.patronymic.female.32",
+    "ru": "Геретара",
+    "en": "Geretara"
+  },
+  {
+    "key": "staff_name.patronymic.female.33",
+    "ru": "Эвратара",
+    "en": "Evratara"
+  },
+  {
+    "key": "staff_name.patronymic.female.34",
+    "ru": "Корванара",
+    "en": "Korvanara"
+  },
+  {
+    "key": "staff_name.patronymic.female.35",
+    "ru": "Тьядор",
+    "en": "Tyador"
+  },
+  {
+    "key": "staff_name.patronymic.female.36",
+    "ru": "Харрье",
+    "en": "Kharre"
+  },
+  {
+    "key": "staff_name.patronymic.female.37",
+    "ru": "Киентин",
+    "en": "Kientin"
+  },
+  {
+    "key": "staff_name.patronymic.female.38",
+    "ru": "Паксель",
+    "en": "Paksel"
+  },
+  {
+    "key": "staff_name.patronymic.female.39",
+    "ru": "Лотарье",
+    "en": "Lotare"
+  },
+  {
+    "key": "staff_name.patronymic.female.40",
+    "ru": "Геретн",
+    "en": "Geretn"
   }
 ]

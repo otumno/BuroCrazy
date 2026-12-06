@@ -66,23 +66,37 @@ public class StaffController : MonoBehaviour
         public string shortName;
         public string diminutiveName;
 
+        // Keep authored strings for older saves and custom names; keys identify localized variants.
+        public string firstNameKey;
+        public string lastNameKey;
+        public string patronymicKey;
+        public string shortNameKey;
+        public string diminutiveNameKey;
+
+        public string LocalizedFirstName => Utilities.NameGenerator.LocalizeStaffNamePart(firstName, firstNameKey);
+        public string LocalizedLastName => Utilities.NameGenerator.LocalizeStaffNamePart(lastName, lastNameKey);
+        public string LocalizedPatronymic => Utilities.NameGenerator.LocalizeStaffNamePart(patronymic, patronymicKey);
+        public string LocalizedShortName => Utilities.NameGenerator.LocalizeStaffNamePart(shortName, shortNameKey);
+        public string LocalizedDiminutiveName => Utilities.NameGenerator.LocalizeStaffNamePart(diminutiveName, diminutiveNameKey);
+        public string GetFullName() => string.Join(" ", new[] { LocalizedLastName, LocalizedFirstName, LocalizedPatronymic }.Where(s => !string.IsNullOrWhiteSpace(s)));
+
         public string GetDisplayName(StaffController.Role role, Enums.Gender gender)
         {
             string elderPrefix = (gender == Enums.Gender.Male) ? UI.GameText.Get("name.uncle") : UI.GameText.Get("name.aunt");
             switch (role)
             {
                 case StaffController.Role.Janitor:
-                case StaffController.Role.ServiceWorker: return $"{elderPrefix} {shortName}";
-                case StaffController.Role.Guard: return shortName;
-                case StaffController.Role.Intern: return diminutiveName;
+                case StaffController.Role.ServiceWorker: return $"{elderPrefix} {LocalizedShortName}";
+                case StaffController.Role.Guard: return LocalizedShortName;
+                case StaffController.Role.Intern: return LocalizedDiminutiveName;
                 case StaffController.Role.Clerk:
                 case StaffController.Role.OfficeManager:
-                case StaffController.Role.Archivist: return $"{firstName} {lastName}";
+                case StaffController.Role.Archivist: return $"{LocalizedFirstName} {LocalizedLastName}";
                 case StaffController.Role.Cashier:
                 case StaffController.Role.Accountant:
                 case StaffController.Role.Registrar:
-                case StaffController.Role.Director: return $"{firstName} {patronymic}";
-                default: return $"{firstName} {lastName}";
+                case StaffController.Role.Director: return $"{LocalizedFirstName} {LocalizedPatronymic}";
+                default: return $"{LocalizedFirstName} {LocalizedLastName}";
             }
         }
     }
@@ -1389,6 +1403,7 @@ public class StaffController : MonoBehaviour
     
     private float _traitTimer;
     private float _distanceAccumulated;
+    private float _nextAllergyCheckTime = -1f;
     
     public void ProcessTraitBehavior()
     {
@@ -1398,20 +1413,13 @@ public class StaffController : MonoBehaviour
         
         var aiConfig = AIBalanceConfig.Instance;
         
-        // === ОБРАБОТКА ПО ТАЙМЕРУ (для персонажей за столами - Allergy, Loudmouth) ===
+        // === ОБРАБОТКА ПО ТАЙМЕРУ (для персонажей за столами - Loudmouth) ===
         // Эти трейты должны работать ВСЕГДА, не только при движении
         float checkInterval = aiConfig != null ? aiConfig.traitCheckInterval : 250f;
         if (_traitTimer >= checkInterval)
         {
             _traitTimer = 0f;
             
-            // Аллергик - чихает редко
-            float allergyChance = aiConfig != null ? aiConfig.allergyChance : 0.3f;
-            if (permanentTrait == TraitType.Allergy && Random.value < allergyChance)
-            {
-                ProcessAllergyTrait();
-                return;
-            }
             // Несдержанный - каждые traitCheckInterval проверяем
             float loudmouthChance = aiConfig != null ? aiConfig.loudmouthChance : 0.3f;
             if (permanentTrait == TraitType.Loudmouth && Random.value < loudmouthChance)
@@ -1645,8 +1653,16 @@ public class StaffController : MonoBehaviour
     private void ProcessAllergyTrait()
     {
         var aiConfig = AIBalanceConfig.Instance;
+        // Both the AI loop and AgentMover can reach this method. A timestamp, not deltaTime
+        // per invocation, keeps probability independent of frame rate and duplicate calls.
+        float interval = Mathf.Max(1f, aiConfig != null ? aiConfig.traitCheckInterval : 10f);
+        if (_nextAllergyCheckTime < 0f) _nextAllergyCheckTime = Time.time + interval;
+        if (Time.deltaTime <= 0f || Time.time < _nextAllergyCheckTime) return;
+        _nextAllergyCheckTime = Time.time + interval;
+        float chance = Mathf.Clamp01(aiConfig != null ? aiConfig.allergyChance : 0.4f);
+        if (Random.value >= chance) return;
+
         float allergyRadius = aiConfig != null ? aiConfig.allergyRadius : 2.5f;
-        float allergyPushForce = aiConfig != null ? aiConfig.allergyPushForce : 200f;
         
         // Показываем бабл UI.GameText.Get("staff.trait.sneeze") на короткое время
         if (thoughtBubble != null)
@@ -1655,7 +1671,9 @@ public class StaffController : MonoBehaviour
         }
         
         // Звук чихания
-        AudioManager.Instance?.PlaySound(Scriptables.Audio.SoundID.Sneeze, transform.position);
+        var sneeze = AudioManager.Instance?.PlaySound(Scriptables.Audio.SoundID.Sneeze, transform.position);
+        if (sneeze != null)
+            sneeze.SetVolume(sneeze.soundData.volume * (aiConfig != null ? aiConfig.allergyVolumeMultiplier : 0.35f));
         
         // Отталкиваем всех вокруг (радиус allergyRadius, сила allergyPushForce)
         var colliders = Physics2D.OverlapCircleAll(transform.position, allergyRadius);
@@ -1677,7 +1695,9 @@ public class StaffController : MonoBehaviour
             }
         }
         
+#if DEBUG_ENABLED
         Debug.Log($"[Trait] {characterName} чихнул и оттолкнул окружающих!");
+#endif
     }
     
     private IEnumerator ElasticReturnRoutine(Rigidbody2D rb, Vector2 originalPos, Vector2 pushDir)

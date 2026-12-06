@@ -40,6 +40,13 @@ namespace UI.StaffOrders
 
         public bool IsOpen { get; private set; }
 
+        private void OnEnable() => UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged += RefreshName;
+
+        private void RefreshName(UnityEngine.Localization.Locale locale)
+        {
+            if (_staff != null && nameText != null) nameText.text = _staff.characterName;
+        }
+
         private void Awake()
         {
             if (backgroundButton != null) backgroundButton.onClick.AddListener(Close);
@@ -101,6 +108,7 @@ namespace UI.StaffOrders
 
         private void OnDisable()
         {
+            UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged -= RefreshName;
             if (!IsOpen) return;
             IsOpen = false;
             _staff = null;

@@ -27,6 +27,7 @@ MonoBehaviour:
   jumperStressMultiplier: 2.5
   traitCheckInterval: 10
   allergyChance: 0.4
+  allergyVolumeMultiplier: 0.35
   allergyPushForce: 200
   allergyRadius: 2.5
   loudmouthChance: 0.3
@@ -36,10 +37,32 @@ MonoBehaviour:
   clumsyChance: 0.2
   sprinterDistance: 8
   gossipCooldown: 20
-  clinchBaseChance: 1
+  clientClinchBaseChance: 0.1
+  staffClinchBaseChance: 0.1
   clinchTimeoutDuration: 10
   clinchPenaltyHP: 10
   clinchRewardHP: 5
   clinchPenaltyStress: 20
   clinchRewardStress: 10
+  accountantMoneyGenInterval: 60
+  accountantMoneyGenBaseChance: 0.4
+  accountantMoneyGenMin: 10
+  accountantMoneyGenMax: 50
+  accountantCoverSchemesInterval: 120
+  accountantCoverSchemesBaseChance: 0.1
+  accountantCoverSchemesDirtyHandsBonus: 0.8
+  accountantCoverSchemesReduceMin: 50
+  accountantCoverSchemesReduceMax: 150
   enableDebugLogs: 0
+  finalDay: 30
+  dismissalStrikeLimit: 5
+  maxTraitScore: 100
+  traitMinStep: -1
+  traitMaxStep: 2
+  arcTitleInitialDelay: 2
+  arcTitleFadeIn: 1
+  arcTitleHold: 3
+  arcTitleFadeOut: 2
+  arcTitleSoundClip: {fileID: 0}
+  dismissalMusicOverride: {fileID: 0}
+  enableManualEndButton: 0

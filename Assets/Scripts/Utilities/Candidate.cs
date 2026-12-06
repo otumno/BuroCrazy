@@ -11,6 +11,14 @@ namespace Utilities
     public class Candidate
     {
         public string Name;
+        public string DisplayName
+        {
+            get
+            {
+                string localized = NameData?.GetFullName();
+                return string.IsNullOrWhiteSpace(localized) ? Name : localized;
+            }
+        }
         public Gender Gender;
         public CharacterSkills Skills;
         public int HiringCost;

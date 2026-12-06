@@ -7,7 +7,7 @@ namespace Utilities
     /// <summary>
     /// Статический генератор вымышленных имён в стиле «отражений» (по мотивам Чайны Мьевиля).
     /// Содержит списки имён, фамилий и патронимов для сотрудников и клиентов.
-    /// EN-локализация закомментирована и готова к будущему включению.
+    /// Имена сотрудников отображаются через Unity Localization; исходные строки сохранены для старых сейвов.
     /// </summary>
     public static class NameGenerator
     {
@@ -186,21 +186,52 @@ namespace Utilities
             "Тьядор", "Харрье", "Киентин", "Паксель", "Лотарье", "Геретн"
         };
 
-        // =====================================================================
-        // EN-ЛОКАЛИЗАЦИЯ (закомментировано — готово к будущему включению).
-        // Примеры шаблонов и приставок.
-        // =====================================================================
-        /*
-        private static readonly (string prefix, string suffix)[] enElderPrefixes =
+        // Numeric aliases are stable save identifiers: append pool entries, never reorder them.
+        private static readonly Dictionary<string, string> staffNameAliases = BuildStaffNameAliases();
+
+        private static Dictionary<string, string> BuildStaffNameAliases()
         {
-            ("Master ", ""),
-        };
+            var aliases = new Dictionary<string, string>(System.StringComparer.Ordinal);
+            AddNames(maleNames, "staff_name.first.male");
+            AddNames(femaleNames, "staff_name.first.female");
+            for (int i = 0; i < surnames.Length; i++)
+            {
+                aliases.TryAdd(surnames[i], $"staff_name.last.{i + 1:00}.male");
+                aliases.TryAdd(FeminizeSurname(surnames[i]), $"staff_name.last.{i + 1:00}.female");
+            }
+            for (int i = 0; i < patronymicsMale.Length; i++)
+                aliases.TryAdd(patronymicsMale[i], $"staff_name.patronymic.male.{i + 1:00}");
+            for (int i = 0; i < patronymicsFemale.Length; i++)
+                aliases.TryAdd(patronymicsFemale[i], $"staff_name.patronymic.female.{i + 1:00}");
+            return aliases;
 
-        private const string EN_JANITOR_PREFIX = "Master ";
+            void AddNames(NameSet[] pool, string prefix)
+            {
+                for (int i = 0; i < pool.Length; i++)
+                {
+                    aliases.TryAdd(pool[i].full, $"{prefix}.{i + 1:00}.full");
+                    aliases.TryAdd(pool[i].shortName, $"{prefix}.{i + 1:00}.short");
+                    aliases.TryAdd(pool[i].diminutive, $"{prefix}.{i + 1:00}.diminutive");
+                }
+            }
+        }
 
-        // Имена можно держать в отдельных списках enMaleNames / enFemaleNames
-        // и переключать через #if UNITY_EN_LOCALIZATION.
-        */
+        public static string GetStaffNameKey(string authoredName) =>
+            authoredName != null && staffNameAliases.TryGetValue(authoredName, out var key) ? key : null;
+
+        public static string LocalizeStaffNamePart(string authoredName, string key)
+        {
+            // Old saves only contain authored strings. Unknown/custom names remain verbatim.
+            if (string.IsNullOrEmpty(key)) key = GetStaffNameKey(authoredName);
+            return string.IsNullOrEmpty(key) ? authoredName ?? string.Empty : UI.GameText.GetAssetText(key, authoredName ?? string.Empty);
+        }
+
+        private static string FeminizeSurname(string surname)
+        {
+            if (string.IsNullOrEmpty(surname)) return surname;
+            char last = surname[surname.Length - 1];
+            return last != 'а' && last != 'я' && last != 'ь' ? surname + "а" : surname;
+        }
 
         // =====================================================================
         // API
@@ -244,7 +275,7 @@ namespace Utilities
                 }
             }
 
-            return new StaffController.StaffNameData
+            var result = new StaffController.StaffNameData
             {
                 firstName = name.full,
                 shortName = name.shortName,
@@ -252,6 +283,12 @@ namespace Utilities
                 lastName = surname,
                 patronymic = GetRandomPatronymic(gender)
             };
+            result.firstNameKey = GetStaffNameKey(result.firstName);
+            result.lastNameKey = GetStaffNameKey(result.lastName);
+            result.patronymicKey = GetStaffNameKey(result.patronymic);
+            result.shortNameKey = GetStaffNameKey(result.shortName);
+            result.diminutiveNameKey = GetStaffNameKey(result.diminutiveName);
+            return result;
         }
 
         /// <summary>Готовое имя клиента (имя + фамилия, без патронима).</summary>

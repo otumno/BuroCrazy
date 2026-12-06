@@ -21,6 +21,19 @@ public class ResumePin : MonoBehaviour
     private Candidate candidate;
     private HiringSystemUI panelController;
 
+    private void OnEnable()
+    {
+        UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged += RefreshName;
+        RefreshName(null);
+    }
+
+    private void OnDisable() => UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged -= RefreshName;
+
+    private void RefreshName(UnityEngine.Localization.Locale locale)
+    {
+        if (nameText != null && candidate != null) nameText.text = candidate.DisplayName ?? UI.GameText.Get("hiring.unnamed");
+    }
+
     // Старый словарь цветов удален
 
     /// <summary>
@@ -46,7 +59,7 @@ public class ResumePin : MonoBehaviour
         }
 
         // Устанавливаем имя и роль
-        if (nameText != null) nameText.text = candidate.Name ?? UI.GameText.Get("hiring.unnamed");
+        RefreshName(null);
         if (roleText != null)
         {
             var label = roleText.GetComponent<UI.LocalizedText>() ?? roleText.gameObject.AddComponent<UI.LocalizedText>();

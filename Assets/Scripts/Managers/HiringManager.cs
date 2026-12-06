@@ -55,7 +55,7 @@ namespace Managers
         // --- Списки Имен ---
         // Все списки имён, фамилий и патронимов перенесены в Utilities.NameGenerator
         // (статические массивы на 40+ записей в стиле «отражений»).
-        // EN-локализация в NameGenerator закомментирована и готова к включению.
+        // Локализованные формы доступны через StaffNameData и Candidate.DisplayName; исходные строки остаются для сейвов.
         [System.Obsolete("Используйте Utilities.NameGenerator для генерации имён.")]
         private struct NameSet { public string full; public string shortName; public string diminutive; }
 
@@ -597,7 +597,7 @@ namespace Managers
                 TeletypeManager.Instance.LogImportant(UI.GameText.Get("hire.news", employmentLabel, staffController.characterName, traitName));
             }
 
-            PlayerWallet.Instance.AddMoney(-hiringCost, UI.GameText.Get("ledger.hire", candidate.Name));
+            PlayerWallet.Instance.AddMoney(-hiringCost, UI.GameText.Get("ledger.hire", candidate.DisplayName));
 
             // Activate only this hire after registration and payment, even if the hiring panel paused game time.
             arrivalRollDays[staffController] = currentDay;

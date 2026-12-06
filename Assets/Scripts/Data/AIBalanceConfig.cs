@@ -94,6 +94,8 @@ namespace Gameplay
         public float traitCheckInterval = 10f;
         
         [Range(0f, 1f)] public float allergyChance = 0.4f;
+        [Tooltip("Громкость чихания относительно настройки звука; шанс проверяется раз в traitCheckInterval игровых секунд.")]
+        [Range(0f, 1f)] public float allergyVolumeMultiplier = 0.35f;
         public float allergyPushForce = 200f;
         public float allergyRadius = 2.5f;
 

@@ -200,7 +200,7 @@ public class HiringSystemUI : MonoBehaviour
 
     private void RefreshCandidateText(Candidate candidate)
     {
-        if (detailedNameText != null) detailedNameText.text = candidate.Name ?? GameText.Get("hiring.unnamed");
+        if (detailedNameText != null) detailedNameText.text = candidate.DisplayName ?? GameText.Get("hiring.unnamed");
         if (detailedBioText != null) detailedBioText.text = candidate.GeneratedBio?.Localize() ?? candidate.Bio ?? GameText.Get("hiring.no_bio");
         if (detailedRoleRankText != null)
         {
