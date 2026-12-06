@@ -45,10 +45,14 @@ public class HiringSystemUI : MonoBehaviour
     private Candidate currentlyViewedCandidate;
     private GameObject currentlyViewedPin; 
     private Dictionary<Candidate, GameObject> candidatePins = new Dictionary<Candidate, GameObject>();
+    private UIWindowAnimator windowAnimator;
 
     // --- ИСПРАВЛЕНИЕ: OnEnable теперь запускает процесс инициализации ---
     private void OnEnable()
     {
+        // Opening only changes CanvasGroup: OnEnable does not run again after GameSession resets the board.
+        windowAnimator = GetComponent<UIWindowAnimator>();
+        if (windowAnimator != null) windowAnimator.OnOpen.AddListener(RefreshBoard);
         // Запускаем корутину, которая дождется загрузки Менеджера
         UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged += RefreshLocale;
         StartCoroutine(InitializeRoutine());
@@ -63,11 +67,7 @@ public class HiringSystemUI : MonoBehaviour
         // 2. Ждем еще кадр на всякий случай, чтобы его списки наполнились
         yield return null;
 
-        HiringManager.Instance.EnsureCandidateBoard();
-        RemoveStalePins();
-        RefreshCandidates();
-        CloseDetailedView();
-        UpdatePlayerMoneyDisplay();
+        RefreshBoard();
 
         // Назначаем слушателей кнопок
         closeButton.onClick.RemoveAllListeners(); 
@@ -81,11 +81,22 @@ public class HiringSystemUI : MonoBehaviour
 
     private void OnDisable()
     {
+        if (windowAnimator != null) windowAnimator.OnOpen.RemoveListener(RefreshBoard);
         UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged -= RefreshLocale;
         StopAllCoroutines(); // Останавливаем ожидание, если панель закрыли раньше времени
-        if (closeButton != null) closeButton.onClick.RemoveAllListeners();
-        if (hireButton != null) hireButton.onClick.RemoveAllListeners();
-        if (isTemporaryWorkerToggle != null) isTemporaryWorkerToggle.SetListener(null);
+        closeButton.onClick.RemoveAllListeners();
+        hireButton.onClick.RemoveAllListeners();
+        isTemporaryWorkerToggle.SetListener(null);
+    }
+
+    private void RefreshBoard()
+    {
+        if (HiringManager.Instance == null) return;
+        CloseDetailedView();
+        HiringManager.Instance.EnsureCandidateBoard();
+        RemoveStalePins();
+        RefreshCandidates();
+        UpdatePlayerMoneyDisplay();
     }
 
     /// <summary>
@@ -150,6 +161,11 @@ public class HiringSystemUI : MonoBehaviour
     public void ShowDetailedView(Candidate candidate, GameObject pinObject) 
     {
         if (candidate == null || detailedViewPanel == null) return;
+        if (HiringManager.Instance == null || !HiringManager.Instance.AvailableCandidates.Contains(candidate))
+        {
+            RefreshBoard();
+            return;
+        }
 
         currentlyViewedCandidate = candidate;
         currentlyViewedPin = pinObject;
@@ -254,6 +270,12 @@ public class HiringSystemUI : MonoBehaviour
     void Hire(Candidate candidate) 
     {
          if (candidate == null || HiringManager.Instance == null) return;
+        if (!HiringManager.Instance.AvailableCandidates.Contains(candidate))
+        {
+            Debug.Log("[HiringUITrace] Candidate board changed while a resume was open; refreshing before hire.");
+            RefreshBoard();
+            return;
+        }
 
         bool success = HiringManager.Instance.HireCandidate(candidate, GetSelectedEmploymentType());
 
@@ -354,7 +376,12 @@ public class HiringSystemUI : MonoBehaviour
         foreach(var pair in candidatePins) {
             if (!currentCandidates.Contains(pair.Key) || pair.Value == null) {
                  pinsToRemove.Add(pair.Key);
-                 if (pair.Value != null) Destroy(pair.Value); 
+                 if (pair.Value != null)
+                 {
+                     // Destroy is deferred; the obsolete resume must stop receiving clicks immediately.
+                     pair.Value.SetActive(false);
+                     Destroy(pair.Value);
+                 }
             }
         }
 
