@@ -185,8 +185,7 @@ public class DirectorDocumentReviewPanel : MonoBehaviour
 		currentClient.billToPay = currentClient.directorDocumentFee;
 
         currentClient.billToPay = currentClient.directorDocumentFee;
-        currentClient.stateMachine.SetGoal(ClientSpawner.GetCashierZone().waitingWaypoint);
-        currentClient.stateMachine.SetState(ClientState.MovingToGoal);
+        currentClient.stateMachine.RequestPayment();
         StartOfDayPanel.Instance.RemoveDocumentIcon(currentClient);
         Managers.AchievementManager.Instance?.UnlockAchievement("Achv_DocumentStory");
         ClosePanel();

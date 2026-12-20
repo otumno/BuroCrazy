@@ -35,6 +35,13 @@ public class MessPoint : MonoBehaviour
         if (reservedBy == worker) reservedBy = null;
     }
 
+    public void Clean()
+    {
+        if (type == MessType.Dirt) DirtGridManager.Instance?.ClearDirt(this);
+        gameObject.SetActive(false);
+        Destroy(gameObject);
+    }
+
     void Start()
     {
         // При появлении на сцене, регистрируемся в центральном менеджере.

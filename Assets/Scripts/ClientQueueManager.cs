@@ -34,6 +34,28 @@ public class ClientQueueManager : MonoBehaviour
         else { Instance = this; }
     }
     
+    private readonly List<ClientStateMachine> referrals = new();
+    private float nextReferralCheck;
+
+    public void Refer(ClientStateMachine client)
+    {
+        referrals.Remove(client);
+        if (client.IsCuttingIn) referrals.Insert(0, client);
+        else referrals.Add(client);
+    }
+
+    private void DispatchReferrals()
+    {
+        if (Time.time < nextReferralCheck) return;
+        nextReferralCheck = Time.time + .25f;
+        for (int i = 0; i < referrals.Count; i++)
+        {
+            var client = referrals[i];
+            if (client == null || !client.isActiveAndEnabled || client.TryDispatchReferral())
+                referrals.RemoveAt(i--);
+        }
+    }
+
     void Update()
     {
         // --- НОВАЯ ПРОАКТИВНАЯ ЛОГИКА ВЫЗОВА ---
@@ -42,6 +64,7 @@ public class ClientQueueManager : MonoBehaviour
             ProcessNextClientCall();
         }
         
+        DispatchReferrals();
         HandleTimedOutClients();
     }
     
@@ -86,11 +109,12 @@ public class ClientQueueManager : MonoBehaviour
     public bool CanCallForRegistration(ClientPathfinding client, int ticket)
     {
         if (client == null || client.stateMachine == null || !client.gameObject.activeInHierarchy ||
-            client.mainGoal == ClientGoal.VisitToilet || currentlyCalledNumbers.Contains(ticket)) return false;
+            client.stateMachine.Registered || client.stateMachine.OnToiletBreak || client.isQueueJumper ||
+            currentlyCalledNumbers.Contains(ticket)) return false;
         var state = client.stateMachine.GetCurrentState();
         // A ticket survives a temporary toilet visit. Only call visitors in (or approaching)
         // the main waiting area, never from another room or while waiting for a document.
-        bool waitingForRegistration = state == ClientState.AtWaitingArea || state == ClientState.SittingInWaitingArea ||
+        bool waitingForRegistration = state == ClientState.Grumbling || state == ClientState.AtWaitingArea || state == ClientState.SittingInWaitingArea ||
             state == ClientState.MovingToSeat || (state == ClientState.MovingToGoal &&
             IsWaypointInWaitingZone(client.stateMachine.GetCurrentGoal()));
         return waitingForRegistration &&
@@ -236,11 +260,7 @@ public class ClientQueueManager : MonoBehaviour
         
         float confusedChance = 0.65f;
         float choice = Random.value;
-        if (choice < 0.15f) 
-        { 
-            client.stateMachine.DecideToVisitToilet();
-        } 
-        else if (choice < confusedChance)
+        if (choice < confusedChance && client.stateMachine.ReferredDesk == 0)
         {
             client.stateMachine.SetState(ClientState.Confused);
         }
@@ -275,6 +295,8 @@ public class ClientQueueManager : MonoBehaviour
     public void ResetForSession()
     {
         StopAllCoroutines();
+        referrals.Clear();
+        nextReferralCheck = 0f;
         queue.Clear(); occupiedSeats.Clear(); standingClients.Clear(); dissatisfiedClients.Clear();
         ResetQueueNumber();
         lastCallTime = -100f;
@@ -297,7 +319,15 @@ public class ClientQueueManager : MonoBehaviour
             StartPatienceTimer(c);
         }
     }
-    public void RemoveClientFromQueue(ClientPathfinding c) { if (c != null && queue.ContainsKey(c)) { ServiceFinishedForNumber(queue[c]); if (c.notification != null) c.notification.SetQueueNumber(-1); OnClientLeavesWaitingZone(c); queue.Remove(c); } }
+    public void RemoveClientFromQueue(ClientPathfinding c)
+    {
+        if (c == null) return;
+        OnClientLeavesWaitingZone(c);
+        if (!queue.TryGetValue(c, out int ticket)) return;
+        ServiceFinishedForNumber(ticket);
+        c.notification?.SetQueueNumber(-1);
+        queue.Remove(c);
+    }
     public Transform FindSeatForClient(ClientPathfinding client) { if (mainWaitingZone == null || mainWaitingZone.seatPoints.Count == 0) return null; Transform freeSeat = mainWaitingZone.seatPoints.FirstOrDefault(s => s != null && !occupiedSeats.ContainsKey(s)); if (freeSeat != null) { occupiedSeats[freeSeat] = client; if(standingClients.Contains(client)) standingClients.Remove(client); return freeSeat; } else { if (!standingClients.Contains(client)) standingClients.Add(client); return null; } }
     public void OnClientLeavesWaitingZone(ClientPathfinding client) { if (standingClients.Contains(client)) standingClients.Remove(client); if (occupiedSeats.ContainsValue(client)) { Transform seatToFree = occupiedSeats.FirstOrDefault(kvp => kvp.Value == client).Key; if (seatToFree != null) { occupiedSeats.Remove(seatToFree); FindAndAssignNearestStandingClient(seatToFree); } } }
     private void FindAndAssignNearestStandingClient(Transform freeSeat) { if (occupiedSeats.ContainsKey(freeSeat) || standingClients.Count == 0) return; ClientPathfinding closestClient = standingClients.OrderBy(c => Vector2.Distance(c.transform.position, freeSeat.position)).FirstOrDefault(); if (closestClient != null) { standingClients.Remove(closestClient); occupiedSeats[freeSeat] = closestClient; closestClient.stateMachine.GoToSeat(freeSeat); } }

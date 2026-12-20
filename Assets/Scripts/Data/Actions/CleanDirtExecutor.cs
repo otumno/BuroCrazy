@@ -16,11 +16,12 @@ public class CleanDirtExecutor : ActionExecutor
             yield break;
         }
 
-        MessPoint messPoint = MessManager.Instance.GetSortedMessList(worker.transform.position)
+        MessPoint messPoint = MessManager.Instance.GetSortedMessList(worker.transform.position, true)
             .FirstOrDefault(m => m != null && m.type == MessPoint.MessType.Dirt);
         
         // ВАЖНО: Если грязи нет, ОБЯЗАТЕЛЬНО FinishAction(false) перед выходом!
-        if (messPoint == null) { FinishAction(false); yield break; }
+        if (messPoint == null || !messPoint.TryReserve(worker)) { FinishAction(false); yield break; }
+        RegisterCleanup(() => { if (messPoint != null) messPoint.ReleaseReservation(worker); });
 
         // Идем к грязи с таймаутом
         worker.SetState(ServiceWorkerController.WorkerState.GoingToMess);
@@ -58,7 +59,7 @@ public class CleanDirtExecutor : ActionExecutor
         float cleaningTime = worker.cleaningTimePerDirtLevel * messPoint.dirtLevel;
         yield return new WaitForSeconds(cleaningTime);
 
-        if (messPoint != null) Destroy(messPoint.gameObject);
+        if (messPoint != null) messPoint.Clean();
 
         ExperienceManager.Instance?.GrantXP(staff, actionData.actionType);
         worker.SetState(ServiceWorkerController.WorkerState.Idle);

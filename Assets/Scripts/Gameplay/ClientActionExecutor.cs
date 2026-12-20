@@ -66,7 +66,7 @@ public class ClientActionExecutor : MonoBehaviour
         yield return new WaitUntil(() => !_mover.IsMoving());
         
         _client.movement.StopStuckCheck();
-        ReachedDestination = seatTarget != null && Vector2.Distance(transform.position, seatTarget.position) <= 1f;
+        ReachedDestination = seatTarget != null && Vector2.Distance(transform.position, seatTarget.position) <= 1.2f;
         if (!ReachedDestination)
             Debug.LogWarning($"[ClientPathTrace] {name}: stopped before seat={seatTarget?.name}, position={transform.position}");
     }
@@ -78,7 +78,7 @@ public class ClientActionExecutor : MonoBehaviour
         _mover.Stop();
 
         // Логика очереди
-        if (_client.hasBeenSentForRevision)
+        if (_client.hasBeenSentForRevision || (_client.isQueueJumper && targetZone != ClientSpawner.GetToiletZone()))
         {
             targetZone.JumpQueue(_client.gameObject);
             _client.hasBeenSentForRevision = false;

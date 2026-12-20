@@ -21,6 +21,10 @@ namespace Managers
     {
         public ClientArchetype archetype;
         public float enqueueTime;
+        public ClientGoal? forcedGoal;
+        public string characterName;
+        public DialogueGraph dialogue;
+        public Gender? gender;
         public string requestedBy; // "Debug", "Wave", "Special"
         public int priority; // 0 = normal, 1 = high (special visitors)
 
@@ -146,9 +150,9 @@ namespace Managers
         public void ResetSpawnProgress()
         {
             if (spawnCoroutine != null) StopCoroutine(spawnCoroutine);
-            if (directorSpawnCoroutine != null) StopCoroutine(directorSpawnCoroutine);
             spawnCoroutine = null;
-            directorSpawnCoroutine = null;
+            regularSchedule.Clear();
+            lastDayGuest = -1;
             spawnedInPeriod.Clear();
             spawnProgressDay = -1;
             pendingSpawnQueue.Clear();
@@ -156,7 +160,8 @@ namespace Managers
             lastCheckedMorningDay = -1;
         }
         private Coroutine queueCheckerCoroutine;
-        private Coroutine directorSpawnCoroutine;
+        private readonly List<float> regularSchedule = new();
+        private int lastDayGuest = -1;
 
         private int lastCheckedMorningDay = -1;
 
@@ -314,6 +319,8 @@ namespace Managers
 
             // Строим точное расписание спавна
             BuildSpawnSchedule();
+            regularSchedule.Clear();
+            regularSchedule.AddRange(SpawnSchedule);
 
             // Планируем директорских посетителей (добавляет в SpawnSchedule)
             int currentDay = TimeManager.Instance != null ? TimeManager.Instance.GetCurrentDay() : 1;
@@ -464,45 +471,7 @@ namespace Managers
         }
 
         /// <summary>
-        /// Запускает корутину спавна запланированных директорских посетителей
-        /// </summary>
-        public void StartSpawningDirectorVisitors()
-        {
-            if (directorSpawnCoroutine != null) StopCoroutine(directorSpawnCoroutine);
-            if (directorVisitorsToday.Count == 0) return;
-            directorSpawnCoroutine = StartCoroutine(SpawnDirectorVisitorsRoutine());
-        }
-
-        private IEnumerator SpawnDirectorVisitorsRoutine()
-        {
-            float currentTime = TimeManager.Instance != null ? TimeManager.Instance.GetCurrentTimeSinceDayStart() : 0f;
-
-            foreach (var plan in directorVisitorsToday)
-            {
-                if (plan == null || plan.archetype == null) continue;
-
-                float delay = plan.spawnTime - currentTime;
-                if (delay > 0) yield return new WaitForSeconds(delay);
-                currentTime = plan.spawnTime;
-
-                if (IsNightTime()) continue;
-
-                UpdateClientsCount();
-                if (currentClientsInOffice >= officeCapacity)
-                {
-                    TryAddToQueue(plan.archetype, $"Director_{plan.forcedGoal}", 5);
-                }
-                else
-                {
-                    var client = SpawnClientInternalWithGoal(plan.archetype, plan.forcedGoal, $"Director_{plan.forcedGoal}");
-                }
-            }
-
-            directorSpawnCoroutine = null;
-        }
-
-        /// <summary>
-        /// Запускает спавн для текущего периода на основе дневного плана
+        /// Возобновляет единый план обычных и директорских визитов текущего периода.
         /// </summary>
         public void StartSpawningForCurrentPeriod()
         {
@@ -532,11 +501,6 @@ namespace Managers
             var periodDistribution = dailySpawnPlan[currentPeriod];
             int clientsForPeriod = periodDistribution.clientCount;
 
-            if (clientsForPeriod <= 0)
-            {
-                Debug.Log($"[WaveManager] Нет клиентов для периода {currentPeriod}");
-                return;
-            }
 
             Debug.Log($"[WaveManager] StartSpawning для {currentPeriod}: {clientsForPeriod} клиентов");
 
@@ -561,7 +525,6 @@ namespace Managers
             	   if (enableAutoSpawn)
             	   {
             	       StartSpawningForCurrentPeriod();
-            	       StartSpawningDirectorVisitors();
             	   }
             	else
             	{
@@ -590,7 +553,6 @@ namespace Managers
             if (enableAutoSpawn)
             {
                 StartSpawningForCurrentPeriod();
-                StartSpawningDirectorVisitors();
             }
             else
             {
@@ -612,7 +574,7 @@ namespace Managers
             var periodDistribution = dailySpawnPlan[period];
             var archetypesToSpawn = periodDistribution.archetypes;
 
-            if (archetypesToSpawn == null || archetypesToSpawn.Count == 0)
+            if (totalClients > 0 && (archetypesToSpawn == null || archetypesToSpawn.Count == 0))
             {
                 Debug.LogWarning($"[WaveManager] Нет архетипов для периода {period}!");
                 yield break;
@@ -637,7 +599,12 @@ namespace Managers
             float periodEnd = periodStart + settings.durationInSeconds;
 
             // Получаем отфильтрованный список времён из SpawnSchedule
-            var timesForPeriod = SpawnSchedule.Where(t => t >= periodStart && t < periodEnd).ToList();
+            // The timeline includes both visit types. Consume each appointment exactly once
+            // using the same persisted cursor, even when the period restarts after a time skip.
+            var timesForPeriod = regularSchedule.Select(t => (time: t, plan: (DirectorVisitorPlan)null))
+                .Concat(directorVisitorsToday.Where(p => p.day == currentDay).Select(p => (time: p.spawnTime, plan: p)))
+                .Where(e => e.time >= periodStart && e.time < periodEnd)
+                .OrderBy(e => e.time).ToList();
 
             Debug.Log($"[WaveManager] Запущен точный спавн для периода {period}, событий: {timesForPeriod.Count}");
 
@@ -647,11 +614,11 @@ namespace Managers
                 yield break;
             }
 
-            bool guestSpawned = false;
             int archetypeIndex = spawnedInPeriod.TryGetValue(period, out int alreadySpawned) ? alreadySpawned : 0;
 
-            foreach (float t in timesForPeriod.Skip(archetypeIndex))
+            foreach (var entry in timesForPeriod.Skip(archetypeIndex))
             {
+                float t = entry.time;
                 // Вычисляем задержку от текущего времени
                 while (TimeManager.Instance != null && TimeManager.Instance.GetCurrentDay() == currentDay
                     && TimeManager.Instance.GetCurrentPeriodType() == period
@@ -661,25 +628,26 @@ namespace Managers
                     || TimeManager.Instance.GetCurrentPeriodType() != period || !enableAutoSpawn) yield break;
 
                 // Внедряем дневного гостя в середину волны
-                if (!guestSpawned && dayGuest != null && archetypeIndex >= timesForPeriod.Count / 2)
+                if (lastDayGuest != currentDay && dayGuest != null && archetypeIndex >= timesForPeriod.Count / 2)
                 {
                     SpawnSpecialClient(dayGuest);
-                    guestSpawned = true;
+                    lastDayGuest = currentDay;
                 }
 
                 // Проверяем capacity перед спавном
                 UpdateClientsCount();
-                if (currentClientsInOffice >= officeCapacity)
+                if (entry.plan != null)
                 {
-                    // Добавляем в очередь ожидания
-                    var archetype = archetypesToSpawn[archetypeIndex % archetypesToSpawn.Count];
-                    TryAddToQueue(archetype, $"Plan_{period}", 0);
+                    var plan = entry.plan;
+                    if (currentClientsInOffice >= officeCapacity)
+                        TryAddToQueue(plan.archetype, $"Director_{plan.forcedGoal}", 5, plan.forcedGoal);
+                    else SpawnClientInternalWithGoal(plan.archetype, plan.forcedGoal, $"Director_{plan.forcedGoal}");
                 }
                 else
                 {
-                    // Спавним запланированного клиента
                     var archetype = archetypesToSpawn[archetypeIndex % archetypesToSpawn.Count];
-                    SpawnClientInternal(archetype, $"Plan_{period}");
+                    if (currentClientsInOffice >= officeCapacity) TryAddToQueue(archetype, $"Plan_{period}", 0);
+                    else SpawnClientInternal(archetype, $"Plan_{period}");
                 }
                 archetypeIndex++;
                 spawnedInPeriod[period] = archetypeIndex;
@@ -972,11 +940,17 @@ namespace Managers
         /// <summary>
         /// Пытается добавить клиента в очередь ожидания
         /// </summary>
-        private bool TryAddToQueue(ClientArchetype archetype, string requestedBy, int priority)
+        private bool TryAddToQueue(ClientArchetype archetype, string requestedBy, int priority, ClientGoal? forcedGoal = null)
         {
             if (pendingSpawnQueue.Count >= maxQueueSize) return false;
 
-            var request = new QueuedClientRequest(archetype, requestedBy, priority);
+            var request = new QueuedClientRequest(archetype, requestedBy, priority)
+            {
+                forcedGoal = forcedGoal ?? (_pendingForcedGoal == (ClientGoal)(-1) ? null : _pendingForcedGoal),
+                characterName = _pendingCharacterName,
+                dialogue = _pendingSpecificDialogue,
+                gender = _pendingGender
+            };
             pendingSpawnQueue.Add(request);
 
             // Запускаем проверку очереди если ещё не запущена
@@ -1044,7 +1018,17 @@ namespace Managers
                 pendingSpawnQueue.Remove(nextClient);
 
                 // Debug.Log($"[WaveManager] Queue processed: spawning {nextClient.archetype.displayName} (queue: {pendingSpawnQueue.Count})");
-                SpawnClientInternal(nextClient.archetype, $"Queue_{nextClient.requestedBy}");
+                if (nextClient.forcedGoal.HasValue)
+                {
+                    var visitor = SpawnClientInternalWithGoal(nextClient.archetype, nextClient.forcedGoal.Value, nextClient.requestedBy);
+                    if (visitor != null)
+                    {
+                        if (!string.IsNullOrEmpty(nextClient.characterName)) visitor.name = nextClient.characterName;
+                        if (nextClient.dialogue != null) visitor.specificDialogue = nextClient.dialogue;
+                        if (nextClient.gender.HasValue) visitor.gender = nextClient.gender.Value;
+                    }
+                }
+                else SpawnClientInternal(nextClient.archetype, $"Queue_{nextClient.requestedBy}");
 
                 yield return new WaitForSeconds(0.5f); // Небольшая пауза между спавнами из очереди
             }

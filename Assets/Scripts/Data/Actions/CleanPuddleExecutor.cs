@@ -16,11 +16,12 @@ public class CleanPuddleExecutor : ActionExecutor
             yield break;
         }
 
-        MessPoint messPoint = MessManager.Instance.GetSortedMessList(worker.transform.position)
+        MessPoint messPoint = MessManager.Instance.GetSortedMessList(worker.transform.position, true)
             .FirstOrDefault(m => m != null && m.type == MessPoint.MessType.Puddle);
         
         // ВАЖНО: Если лужи нет, ОБЯЗАТЕЛЬНО FinishAction(false) перед выходом!
-        if (messPoint == null) { FinishAction(false); yield break; }
+        if (messPoint == null || !messPoint.TryReserve(worker)) { FinishAction(false); yield break; }
+        RegisterCleanup(() => { if (messPoint != null) messPoint.ReleaseReservation(worker); });
 
         // Идем к луже с таймаутом
         worker.SetState(ServiceWorkerController.WorkerState.GoingToMess);
@@ -57,7 +58,7 @@ public class CleanPuddleExecutor : ActionExecutor
         
         yield return new WaitForSeconds(worker.cleaningTimePuddle);
 
-        if (messPoint != null) Destroy(messPoint.gameObject);
+        if (messPoint != null) messPoint.Clean();
         
         ExperienceManager.Instance?.GrantXP(staff, actionData.actionType);
         worker.SetState(ServiceWorkerController.WorkerState.Idle);

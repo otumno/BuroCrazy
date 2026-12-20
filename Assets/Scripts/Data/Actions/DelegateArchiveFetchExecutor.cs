@@ -45,13 +45,11 @@ public class DelegateArchiveFetchExecutor : ActionExecutor
         if (!request.IsActive || Vector2.Distance(staff.transform.position, client.transform.position) > 2.5f)
         { FinishAction(false); yield break; }
 
-        var cashier = ClientSpawner.GetCashierZone()?.waitingWaypoint;
-        if (cashier == null || manager == null) { FinishAction(false); yield break; }
+        if (manager == null || client.stateMachine.OnToiletBreak) { FinishAction(false); yield break; }
         manager.CompleteDelivery(request);
         client.billToPay += 150;
         ClientQueueManager.Instance?.RemoveClientFromQueue(client);
-        client.stateMachine.SetGoal(cashier);
-        client.stateMachine.SetState(ClientState.MovingToGoal);
+        client.stateMachine.RequestPayment();
         staff.thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("staff.archive.record_cashier"), 3f, Color.green);
         staff.ShowActionEffect(true);
         ExperienceManager.Instance?.GrantXP(staff, actionData.actionType);

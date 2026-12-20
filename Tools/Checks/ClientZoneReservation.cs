@@ -108,7 +108,21 @@ public static class ClientZoneReservationCheck
             Set(visitor, "currentState", ClientState.AtWaitingArea);
             Require(queue.CanCallForRegistration(client, 1), "Waiting visitor cannot be called.");
             client.mainGoal = ClientGoal.VisitToilet;
-            Require(!queue.CanCallForRegistration(client, 1), "Toilet-only visitor was called for registration.");
+            Require(queue.CanCallForRegistration(client, 1), "All physical visitors need registration first.");
+            foreach (var goal in new[] { ClientGoal.DirectorApproval, ClientGoal.DirectorAudience,
+                         ClientGoal.GetCertificate1, ClientGoal.GetCertificate2, ClientGoal.PayTax, ClientGoal.GetArchiveRecord })
+            {
+                client.mainGoal = goal;
+                Require(queue.CanCallForRegistration(client, 1), "Registration bypassed for " + goal);
+                Require(visitor.PersonalVisit == (goal == ClientGoal.DirectorApproval || goal == ClientGoal.DirectorAudience),
+                    "Wrong referral for " + goal);
+                Set(visitor, "<Registered>k__BackingField", true);
+                Require(!queue.CanCallForRegistration(client, 1), "Registered twice for " + goal);
+                Set(visitor, "<Registered>k__BackingField", false);
+            }
+            float chance = 1f - Mathf.Pow(1f - ToiletNeed.Chance(false, 1f), 60);
+            Require(Mathf.Abs(chance - .1f) < .00001f && ToiletNeed.Cooldown(false) == 120f &&
+                ToiletNeed.Cooldown(true) == 30f, "Toilet probabilities/cooldowns changed.");
             client.mainGoal = ClientGoal.AskAndLeave;
             Set(visitor, "currentState", ClientState.AtLimitedZoneEntrance);
             Require(!queue.CanCallForRegistration(client, 1), "Visitor in another room's queue was called.");
@@ -180,7 +194,50 @@ public static class ClientZoneReservationCheck
                 "Timeout lost the visitor ticket or kept the expired call active.");
             Set(visitor, "currentState", ClientState.AtWaitingArea);
             Require(queue.CanCallForRegistration(client, 2), "Visitor cannot be called again after timeout recovery.");
-            return "PASS: client lifecycle, exclusive desk admission for tickets 2/5, walk-in conflict, appointment stress, successor admission, timeout retains ticket and permits recall.";
+            // A category 2 application must keep its form and price at office 1.
+            var queueProperty = typeof(ClientQueueManager).GetProperty("Instance");
+            var originalQueue = ClientQueueManager.Instance;
+            var state = UnityEngine.Random.state;
+            var job = ScriptableObject.CreateInstance<ProcessDocumentCat1Action>();
+            var worker = Child(root, "Worker").AddComponent<ClerkController>();
+            try
+            {
+                queueProperty.SetValue(null, queue);
+                queue.mainWaitingZone = Child(root, "Lobby").AddComponent<WaitingZone>();
+                queue.mainWaitingZone.standingPoints = new List<Transform> { outside.transform };
+                queue.mainWaitingZone.seatPoints = new List<Transform>();
+                desk.deskId = 1;
+                desk.clerkStandPoint = worker.transform;
+                worker.assignedWorkstation = desk;
+                worker.activeActions.Add(job);
+                worker.SetState(ClerkController.ClerkState.Working);
+                client.mainGoal = ClientGoal.GetCertificate2;
+                UnityEngine.Random.InitState(125);
+                visitor.CompleteRegistration();
+                Require(visitor.Registered && visitor.ReferredDesk == ClientStateMachine.AnyOffice &&
+                    !queue.queue.ContainsKey(client) && visitor.GetCurrentGoal() == outside, "Lobby referral lost.");
+                visitor.SetState(ClientState.AtWaitingArea);
+                Require(!visitor.TryDispatchReferral(), "Unstaffed office called a visitor.");
+                Managers.ClientSpawner.AssignServiceProviderToDesk(worker, desk);
+                Require(visitor.TryDispatchReferral() && desk.CurrentClient == client &&
+                    visitor.RequiredForm == DocumentType.Form2 && visitor.CertificateFee == 250, "Office 1 rejected type 2.");
+                visitor.CancelServiceCall(worker);
+                Require(desk.CurrentClient == null && !queue.CanCallForRegistration(client, 2), "Cancellation lost referral.");
+                visitor.SetState(ClientState.AtWaitingArea);
+                Require(visitor.TryDispatchReferral(), "Referral lost after cancellation.");
+                client.billToPay = 250;
+                visitor.RequestPayment();
+                Require(desk.CurrentClient == null && visitor.ReferredDesk == 4 && client.billToPay == 250,
+                    "Payment transition lost desk or invoice.");
+            }
+            finally
+            {
+                Managers.ClientSpawner.UnassignServiceProviderFromDesk(desk, worker);
+                queueProperty.SetValue(null, originalQueue);
+                UnityEngine.Random.state = state;
+                UnityEngine.Object.DestroyImmediate(job);
+            }
+            return "PASS: cross-office referral, cancellation, payment, client lifecycle, exclusive desk admission for tickets 2/5, walk-in conflict, appointment stress, successor admission, timeout retains ticket and permits recall.";
         }
         finally
         {

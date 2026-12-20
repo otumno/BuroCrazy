@@ -91,18 +91,16 @@ public class HandleSituationExecutor : ActionExecutor
         Waypoint goal = DetermineCorrectGoalForClient(clientToHelp);
         
         // --- ПЕРЕВОДИМ ЦЕЛЬ НА ЧЕЛОВЕЧЕСКИЙ ЯЗЫК ---
-        string directionKey = "staff.guide.to_counter";
-        if (clientToHelp.billToPay > 0 || clientToHelp.mainGoal == ClientGoal.PayTax) directionKey = "staff.guide.to_cashier";
-        else if (clientToHelp.mainGoal == ClientGoal.GetCertificate1) directionKey = "staff.guide.to_window_one";
-        else if (clientToHelp.mainGoal == ClientGoal.GetCertificate2) directionKey = "staff.guide.to_window_two";
-        else if (clientToHelp.mainGoal == ClientGoal.DirectorApproval || clientToHelp.mainGoal == ClientGoal.DirectorAudience) directionKey = "staff.guide.to_reception";
-        else if (clientToHelp.mainGoal == ClientGoal.VisitToilet) directionKey = "staff.guide.to_restroom";
-
+        var state = clientToHelp.stateMachine;
+        string directionKey = !state.Registered ? "staff.guide.to_counter" :
+            state.ReferredDesk == 4 ? "activity.waiting_payment" :
+            state.PersonalVisit ? "staff.guide.to_reception" : "activity.waiting_office";
         staff.thoughtBubble?.ShowPriorityMessage(UI.GameText.Get(directionKey), 2.5f, Color.green);
         yield return new WaitForSeconds(1.5f); // Даем время прочитать и осознать
         // ------------------------------------------
 
-        clientToHelp.stateMachine.GetHelpFromIntern(goal);
+        if (clientToHelp != null && clientToHelp.stateMachine.GetCurrentState() == ClientState.Confused)
+            clientToHelp.stateMachine.GetHelpFromIntern(goal);
         Managers.ExperienceManager.Instance?.GrantXP(staff, actionData.actionType);
 
         if (staff is InternController i) i.SetState(InternController.InternState.Patrolling);

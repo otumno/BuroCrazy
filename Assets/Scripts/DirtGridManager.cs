@@ -53,6 +53,14 @@ public class DirtGridManager : MonoBehaviour
         }
     }
 
+    public void ClearDirt(MessPoint dirt)
+    {
+        var cell = WorldToGrid(dirt.transform.position);
+        if (!dirtObjects.TryGetValue(cell, out var current) || current != dirt) return;
+        dirtObjects.Remove(cell);
+        trafficCounts.Remove(cell);
+    }
+
     private void UpdateDirtVisuals(Vector2Int gridPosition, int level)
     {
         if (dirtObjects.ContainsKey(gridPosition))

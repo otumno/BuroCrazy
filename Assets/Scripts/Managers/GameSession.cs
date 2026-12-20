@@ -85,6 +85,7 @@ namespace Managers
             PlayerWallet.Instance?.ResetState();
             ScenePointsRegistry.Instance?.salaryStackPoint?.RestoreCount(0);
             GuardManager.Instance?.ResetState();
+            OfficeDecoration.RestoreAll();
             WaveManager.Instance?.ResetSpawnProgress();
             HiringManager.Instance?.ResetState();
             ClientSpawner.ClearServiceProviders();

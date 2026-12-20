@@ -230,8 +230,10 @@ public class ClientPathfinding : MonoBehaviour
     
     public CharacterVisuals GetVisuals() => visuals;
     
+    private float enteredAt;
     public void Initialize(GameObject wZ, Waypoint eW)
     {
+        enteredAt = Time.time;
         CharacterActivityOverlay.Ensure(gameObject);
         totalClients++;
         stateMachine = gameObject.GetComponent<ClientStateMachine>();
@@ -421,7 +423,8 @@ public class ClientPathfinding : MonoBehaviour
 
         if (this == null || isLeavingSuccessfully) yield break;
         if (mainGoal != ClientGoal.DirectorApproval && mainGoal != ClientGoal.DirectorAudience) yield break;
-        if (stateMachine == null) yield break;
+        if (stateMachine == null || !CanContinueService ||
+            stateMachine.GetTargetZone() != ClientSpawner.Instance?.directorReceptionZone) yield break;
 
         // Клиент устал ждать директора
         Debug.Log($"[DirectorWait] {name} устал ждать директора и уходит");
@@ -471,6 +474,7 @@ public class ClientPathfinding : MonoBehaviour
 
     public void OnClientExit()
     {
+        Debug.Log($"[ClientVisit] {name}: goal={mainGoal}, duration={Time.time - enteredAt:F1}s, reason={reasonForLeaving}");
         // Сказать прощание перед уходом
         SayGoodbye();
 
@@ -511,6 +515,8 @@ public class ClientPathfinding : MonoBehaviour
     
     public void ForceLeave(LeaveReason reason = LeaveReason.CalmedDown)
     {
+        StopDirectorWaitTimer();
+        if (reason == LeaveReason.Processed) isLeavingSuccessfully = true;
         if (stateMachine == null) return;
         if (stateMachine.GetCurrentState() == ClientState.Leaving || stateMachine.GetCurrentState() == ClientState.LeavingUpset)
         {

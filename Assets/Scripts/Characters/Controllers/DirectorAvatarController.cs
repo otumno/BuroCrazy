@@ -268,6 +268,7 @@ public class DirectorAvatarController : StaffController, IServiceProvider
     /// </summary>
     public void StartWorkingAt(ServicePoint workstation)
     {
+        if (cleaningTarget != null) return;
          if (workstation == null) {
               Debug.LogError("StartWorkingAt: workstation is null!");
               return;
@@ -478,9 +479,88 @@ private IEnumerator GoToBoardRoutine(Gameplay.NoticeBoard board)
         // ForceSetAtDeskState(Vector2.Distance(position, directorChairPoint.position) < 0.5f);
     }
 
-    /// <summary>Ends the previous day's actions before returning to the director's desk.</summary>
+    private Transform heldMop;
+    private MessPoint cleaningTarget;
+    public bool HasMop => heldMop != null;
+
+    public bool TryUseMop(Vector2 click)
+    {
+        if (IsInUninterruptibleAction) return false;
+        var rack = MopStation.Instance;
+        bool atRack = rack != null && rack.Contains(click);
+        MessPoint mess = null;
+        if (!atRack)
+        {
+            if (!HasMop || MessManager.Instance == null) return false;
+            mess = MessManager.Instance.GetSortedMessList(click)
+                .FirstOrDefault(m => m.type != MessPoint.MessType.Trash &&
+                    Vector2.Distance(m.transform.position, click) < .55f);
+            if (mess == null) return false;
+            if (mess.IsReserved)
+            {
+                thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("director.mop.busy"), 2f, Color.yellow);
+                return true;
+            }
+        }
+        StopManualWork(false);
+        StopAllCoroutines();
+        ForceSetAtDeskState(false);
+        StartCoroutine(UseMopRoutine(atRack ? rack : null, mess));
+        return true;
+    }
+
+    private IEnumerator UseMopRoutine(MopStation rack, MessPoint mess)
+    {
+        bool pickup = rack != null;
+        Vector2 point = pickup ? rack.transform.position : mess.transform.position;
+        yield return MoveToTargetRoutine(point);
+        SetState(DirectorState.Idle);
+        if (Vector2.Distance(transform.position, point) > 1.15f)
+        {
+            thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("staff.janitor.out_of_reach"), 2f, Color.red);
+            yield break;
+        }
+        if (pickup)
+        {
+            if (rack == null) yield break;
+            if (HasMop) PutAwayMop();
+            else heldMop = rack.Take(transform);
+            thoughtBubble?.ShowPriorityMessage(UI.GameText.Get(HasMop ? "director.mop.take" : "director.mop.return"), 3f, Color.cyan);
+            yield break;
+        }
+        if (mess == null || !HasMop || !mess.TryReserve(this)) yield break;
+        cleaningTarget = mess;
+        SetUninterruptible(true);
+        thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("staff.janitor.scrubbing"), 1.5f, Color.cyan);
+        float duration = 1f + .35f * Mathf.Clamp(mess.dirtLevel, 1, 4);
+        for (float t = 0f; t < duration && mess != null && HasMop; t += Time.deltaTime)
+        {
+            heldMop.localRotation = Quaternion.Euler(0,0,16f + 32f * Mathf.Sin(t * 14f));
+            yield return null;
+        }
+        if (mess != null && HasMop && Vector2.Distance(transform.position, point) <= 1.15f)
+            mess.Clean();
+        EndScrubbing();
+    }
+
+    private void EndScrubbing()
+    {
+        if (cleaningTarget != null) cleaningTarget.ReleaseReservation(this);
+        cleaningTarget = null;
+        if (HasMop) heldMop.localRotation = Quaternion.Euler(0,0,16f);
+        SetUninterruptible(agentMover != null && agentMover.IsSlipping);
+    }
+
+    private void PutAwayMop()
+    {
+        if (HasMop) Destroy(heldMop.gameObject);
+        heldMop = null;
+    }
+
     public void ReturnToDeskAfterDayEnd()
     {
+        EndScrubbing();
+        PutAwayMop();
         if (directorChairPoint == null) return;
         StopManualWork(false);
         // Stopping the mover alone lets old arrival coroutines resume at the new position.
@@ -517,6 +597,8 @@ private IEnumerator GoToBoardRoutine(Gameplay.NoticeBoard board)
 
     private void OnDisable()
     {
+        EndScrubbing();
+        PutAwayMop();
         StopManualWork(false);
         CleanupDocumentDelivery();
     }
@@ -714,45 +796,7 @@ private IEnumerator GoToBoardRoutine(Gameplay.NoticeBoard board)
                     }
                 }
 
-                // 3. ЛОГИКА НАГЛЕЦОВ (QUEUE JUMPERS)
-                if (clientToServe != null && clientToServe.isQueueJumper)
-                {
-                    float currentSoftSkills = (skills != null) ? skills.softSkills : 0.5f;
-                    float currentCorruption = (skills != null) ? skills.corruption : 0.0f;
-                    
-                    if (Random.value < currentSoftSkills)
-                    {
-                        thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("staff.registration.join_queue"), 3f, Color.red);
-                        clientToServe.ShowThoughtBubble(UI.GameText.Get("client.director.apology"), 2f);
-                        clientToServe.isQueueJumper = false;
-                        
-                        if (Objects.TicketTerminal.Instance != null && Objects.TicketTerminal.Instance.GetStandWaypoint() != null)
-                        {
-                            clientToServe.stateMachine.SetGoal(Objects.TicketTerminal.Instance.GetStandWaypoint());
-                            clientToServe.stateMachine.SetState(ClientState.MovingToTerminal);
-                        }
-                        else clientToServe.stateMachine.SetState(ClientState.Confused);
-                        
-                        workstation.ClearClient(clientToServe);
-                        yield return new WaitForSeconds(2f);
-                        continue; // Ждем следующего
-                    }
-                    else
-                    {
-                        if (Random.value < currentCorruption)
-                        {
-                            thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("director.accept_bribe"), 2f, Color.green);
-                            if (PlayerWallet.Instance != null) PlayerWallet.Instance.AddMoney(150, UI.GameText.Get("ledger.director_bribe"), IncomeType.Shadow);
-                            if (AudioManager.Instance != null) AudioManager.Instance.PlaySound(Scriptables.Audio.SoundID.UI_Money_Income, transform.position);
-                        }
-                        else
-                        {
-                            thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("director.accept_jumper"), 2f, Color.gray);
-                        }
-                        clientToServe.isQueueJumper = false; // Снимаем флаг наглеца
-                    }
-                }
-
+                // За порядок в очереди отвечает охранник.
                 // 4. ЖДЕМ КЛИЕНТА (С ТАЙМАУТОМ)
                 if (clientToServe != null && clientBeingServed == null)
                 {
@@ -1245,10 +1289,59 @@ private IEnumerator GoToBoardRoutine(Gameplay.NoticeBoard board)
         {
             if (desk.deskId == 1 || desk.deskId == 2)
             {
-                var cashier = ClientSpawner.GetCashierZone()?.waitingWaypoint;
-                if (holder == null || cashier == null) yield break;
-                var form = desk.deskId == 1 ? DocumentType.Form1 : DocumentType.Form2;
-                var certificate = desk.deskId == 1 ? DocumentType.Certificate1 : DocumentType.Certificate2;
+                if (client.mainGoal == ClientGoal.GetArchiveRecord)
+                {
+                    var cabinet = ArchiveManager.Instance != null ? ArchiveManager.Instance.GetRandomCabinet() : null;
+                    if (cabinet == null || desk.clerkStandPoint == null) yield break;
+                    client.stateMachine.SetState(ClientState.WaitingForDocument);
+                    thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("staff.archive.requesting"), 2f, Color.cyan);
+                    SetState(DirectorState.MovingToPoint);
+                    yield return MoveToTargetRoutine(cabinet.transform.position);
+                    if (cabinet == null || !CanContinueManualService(client, desk) ||
+                        Vector2.Distance(transform.position, cabinet.transform.position) > 1f) yield break;
+                    stackHolder?.ShowSingleDocumentSprite();
+                    yield return WaitForManualService(client, desk, 3f);
+                    if (!CanContinueManualService(client, desk) || desk.clerkStandPoint == null) yield break;
+                    yield return MoveToTargetRoutine(desk.clerkStandPoint.position);
+                    if (!CanContinueManualService(client, desk) || desk.clerkStandPoint == null ||
+                        Vector2.Distance(transform.position, desk.clerkStandPoint.position) > 1f) yield break;
+                    stackHolder?.HideStack();
+                    SetState(DirectorState.ServingClient);
+                    client.billToPay += 150;
+                    client.stateMachine.RequestPayment();
+                    jobDone = true;
+                    yield break;
+                }
+                if (!client.stateMachine.CertificateVisit)
+                {
+                    yield return WaitForManualService(client, desk, 2f);
+                    if (!CanContinueManualService(client, desk)) yield break;
+                    client.stateMachine.FinishConsultation();
+                    jobDone = true;
+                    yield break;
+                }
+                if (holder == null) yield break;
+                if (client.stateMachine.NeedsFiles)
+                {
+                    var files = ClientSpawner.Instance?.receptionFiles;
+                    if (files == null || desk.clerkStandPoint == null) yield break;
+                    SetState(DirectorState.MovingToPoint);
+                    thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("staff.reception.files"), 3f, Color.cyan);
+                    yield return MoveToTargetRoutine(files.transform.position);
+                    if (!CanContinueManualService(client, desk) ||
+                        Vector2.Distance(transform.position, files.transform.position) > 1f) yield break;
+                    stackHolder?.ShowSingleDocumentSprite();
+                    yield return WaitForManualService(client, desk, 1f);
+                    if (!CanContinueManualService(client, desk)) yield break;
+                    yield return MoveToTargetRoutine(desk.clerkStandPoint.position);
+                    stackHolder?.HideStack();
+                    if (!CanContinueManualService(client, desk) ||
+                        Vector2.Distance(transform.position, desk.clerkStandPoint.position) > 1f) yield break;
+                    SetState(DirectorState.ServingClient);
+                    client.stateMachine.FilesCollected();
+                }
+                var form = client.stateMachine.RequiredForm;
+                var certificate = client.stateMachine.Certificate;
                 thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("staff.service.checking"), 2f, Color.yellow);
                 yield return WaitForManualService(client, desk, 1f);
                 if (!CanContinueManualService(client, desk)) yield break;
@@ -1286,8 +1379,8 @@ private IEnumerator GoToBoardRoutine(Gameplay.NoticeBoard board)
                     processing.GetComponent<ProcessingAnimationUI>()?.Play(transform.position, client.transform.position, duration);
                 }
                 yield return WaitForManualService(client, desk, duration);
-                if (!CanContinueManualService(client, desk) || holder == null || cashier == null) yield break;
-                var prefab = holder.GetPrefabForType(certificate) ?? (desk.deskId == 1 ? certificate1Prefab : certificate2Prefab);
+                if (!CanContinueManualService(client, desk) || holder == null) yield break;
+                var prefab = holder.GetPrefabForType(certificate) ?? (certificate == DocumentType.Certificate1 ? certificate1Prefab : certificate2Prefab);
                 if (prefab != null && point != null && holder.handPoint != null)
                 {
                     outgoing = Instantiate(prefab, point.position, point.rotation);
@@ -1301,11 +1394,10 @@ private IEnumerator GoToBoardRoutine(Gameplay.NoticeBoard board)
                     holder.ReceiveTransferredDocument(certificate, outgoing);
                 }
                 else holder.SetDocument(certificate);
-                client.billToPay += desk.deskId == 1 ? 100 : 250;
+                client.billToPay += client.stateMachine.CertificateFee;
                 committed = true;
                 thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("staff.service.go_to_cashier"), 3f, Color.green);
-                client.stateMachine.SetGoal(cashier);
-                client.stateMachine.SetState(ClientState.MovingToGoal);
+                client.stateMachine.RequestPayment();
                 jobDone = true;
             }
             else if (desk.deskId == 0)
@@ -1313,53 +1405,11 @@ private IEnumerator GoToBoardRoutine(Gameplay.NoticeBoard board)
                 thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("staff.registration.checking"), 2f, Color.cyan);
                 yield return WaitForManualService(client, desk, Random.Range(1f, 2f));
                 if (!CanContinueManualService(client, desk)) yield break;
-                Waypoint destination;
-                if (client.billToPay > 0 || client.mainGoal == ClientGoal.PayTax)
-                    destination = ClientSpawner.GetCashierZone()?.waitingWaypoint;
-                else if (client.mainGoal == ClientGoal.GetCertificate1)
-                    destination = ClientSpawner.GetDesk1Zone()?.waitingWaypoint;
-                else if (client.mainGoal == ClientGoal.GetCertificate2)
-                    destination = ClientSpawner.GetDesk2Zone()?.waitingWaypoint;
-                else if (client.mainGoal == ClientGoal.DirectorApproval || client.mainGoal == ClientGoal.DirectorAudience)
-                    destination = ClientSpawner.Instance?.directorReceptionZone?.waitingWaypoint;
-                else if (client.mainGoal == ClientGoal.VisitToilet)
-                    destination = ClientSpawner.GetToiletZone()?.waitingWaypoint;
-                else if (client.mainGoal == ClientGoal.GetArchiveRecord)
-                {
-                    destination = ClientSpawner.GetCashierZone()?.waitingWaypoint;
-                    var cabinet = ArchiveManager.Instance != null ? ArchiveManager.Instance.GetRandomCabinet() : null;
-                    if (cabinet == null || desk.clerkStandPoint == null || destination == null) yield break;
-                    client.stateMachine.SetState(ClientState.WaitingForDocument);
-                    thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("staff.archive.requesting"), 2f, Color.cyan);
-                    SetState(DirectorState.MovingToPoint);
-                    yield return MoveToTargetRoutine(cabinet.transform.position);
-                    if (cabinet == null || !CanContinueManualService(client, desk) ||
-                        Vector2.Distance(transform.position, cabinet.transform.position) > 1f) yield break;
-                    stackHolder?.ShowSingleDocumentSprite();
-                    yield return WaitForManualService(client, desk, 3f);
-                    if (!CanContinueManualService(client, desk) || desk.clerkStandPoint == null) yield break;
-                    yield return MoveToTargetRoutine(desk.clerkStandPoint.position);
-                    if (!CanContinueManualService(client, desk) || desk.clerkStandPoint == null ||
-                        Vector2.Distance(transform.position, desk.clerkStandPoint.position) > 1f) yield break;
-                    stackHolder?.HideStack();
-                    SetState(DirectorState.ServingClient);
-                    client.billToPay += 150;
-                }
-                else destination = ClientSpawner.Instance?.exitWaypoint;
-                if (destination == null) yield break;
-                string destinationName = string.IsNullOrEmpty(destination.friendlyName) ? destination.name : destination.friendlyName;
-                thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("staff.registration.direction", destinationName), 3f, Color.white);
-                ClientQueueManager.Instance?.RemoveClientFromQueue(client);
-                if (destination == ClientSpawner.Instance?.exitWaypoint)
-                {
-                    client.isLeavingSuccessfully = true;
-                    client.reasonForLeaving = ClientPathfinding.LeaveReason.Processed;
-                }
-                client.stateMachine.SetGoal(destination);
-                client.stateMachine.SetState(ClientState.MovingToGoal);
+                thoughtBubble?.ShowPriorityMessage(client.stateMachine.Direction, 3f, Color.white);
+                client.stateMachine.CompleteRegistration();
                 jobDone = true;
             }
-            else if (desk.deskId == -1)
+            else if (desk.deskId == -1 || desk.deskId == 4)
             {
                 yield return WaitForManualService(client, desk, Random.Range(2f, 3.5f));
                 if (!CanContinueManualService(client, desk) || PlayerWallet.Instance == null) yield break;

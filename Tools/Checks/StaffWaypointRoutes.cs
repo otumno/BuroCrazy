@@ -40,6 +40,32 @@ public static class StaffWaypointRoutes
                     trips += 2;
                 }
 
+            var spawner = roots.SelectMany(r => r.GetComponentsInChildren<ClientSpawner>(true)).Single();
+            var rack = roots.SelectMany(r => r.GetComponentsInChildren<MopStation>(true)).Single();
+            var lobby = roots.SelectMany(r => r.GetComponentsInChildren<WaitingZone>(true)).Single().seatPoints[0];
+            var desks = roots.SelectMany(r => r.GetComponentsInChildren<ServicePoint>(true)).ToArray();
+            var accountant = desks.Single(d => d.deskId == 4);
+            if (accountant.GetComponent<WorkstationClickTrigger>().targetWorkstation != accountant ||
+                spawner.directorReceptionZone.insideWaypoints.Contains(spawner.receptionFiles))
+                throw new InvalidOperationException("Accounting click target or reception file point is invalid.");
+            void CheckTrip(Transform from, Transform to)
+            {
+                if (PathfindingUtility.BuildPathTo(from.position, to.position, carriers[0], nodes).Count == 0)
+                    throw new InvalidOperationException("Missing route " + from.name + " -> " + to.name);
+                trips++;
+            }
+            CheckTrip(lobby, rack.transform);
+            CheckTrip(rack.transform, lobby);
+            CheckTrip(lobby, accountant.clientStandPoint.transform);
+            CheckTrip(accountant.clientStandPoint.transform, spawner.exitWaypoint.transform);
+            foreach (var office in desks.Where(d => d.deskId == 1 || d.deskId == 2))
+            {
+                CheckTrip(lobby, office.clientStandPoint.transform);
+                CheckTrip(office.clientStandPoint.transform, lobby);
+                CheckTrip(office.clerkStandPoint, spawner.receptionFiles.transform);
+                CheckTrip(spawner.receptionFiles.transform, office.clerkStandPoint);
+            }
+
             var start = nodes.First(w => w.neighbors != null && w.neighbors.Any(n => n != null && n != w));
             var end = start.neighbors.First(n => n != null && n != start);
             var pair = new[] { start, end };

@@ -74,7 +74,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 122942382091
-    m_Localized: Done! Please go to the cashier.
+    m_Localized: Done! Please wait for accounting to call you.
     m_Metadata:
       m_Items: []
   - m_Id: 122942382092
@@ -427,7 +427,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5782593593378
-    m_Localized: Here is your record. Please go to the cashier.
+    m_Localized: Here is your record. Please wait for accounting to call you.
     m_Metadata:
       m_Items: []
   - m_Id: 5782593593379
@@ -1010,11 +1010,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5782597787655
-    m_Localized: Toilet rush
+    m_Localized: Weak bladder
     m_Metadata:
       m_Items: []
   - m_Id: 5782597787656
-    m_Localized: Runs to the toilet faster
+    m_Localized: Needs more frequent toilet breaks, at least 30 seconds apart.
     m_Metadata:
       m_Items: []
   - m_Id: 5782597787657
@@ -4103,6 +4103,50 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9288424228904996
     m_Localized: May reduce recorded corruption.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9311190873268224
+    m_Localized: "Waiting for the director\u2019s signature"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9311190906822656
+    m_Localized: Waiting to see the director
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9311190906822657
+    m_Localized: "director\u2019s reception"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9314244859256832
+    m_Localized: Waiting in the lobby for an office
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9314244892811264
+    m_Localized: Waiting to pay in accounting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9314244892811265
+    m_Localized: Fetching files from reception
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9314244892811266
+    m_Localized: I've had enough!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9314244892811267
+    m_Localized: Replacing a broken plant pot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9317332148019200
+    m_Localized: Mop equipped. Click a stain or puddle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9317332177379328
+    m_Localized: Mop returned.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9317332177379329
+    m_Localized: Someone is cleaning here.
     m_Metadata:
       m_Items: []
   references:

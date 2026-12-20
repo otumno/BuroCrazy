@@ -3975,6 +3975,50 @@ MonoBehaviour:
     m_Key: tactics.help.Action_AccountantCoverSchemes
     m_Metadata:
       m_Items: []
+  - m_Id: 9311190873268224
+    m_Key: activity.director_signature
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9311190906822656
+    m_Key: activity.director_audience
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9311190906822657
+    m_Key: place.director_reception
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9314244859256832
+    m_Key: activity.waiting_office
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9314244892811264
+    m_Key: activity.waiting_payment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9314244892811265
+    m_Key: staff.reception.files
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9314244892811266
+    m_Key: staff.outburst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9314244892811267
+    m_Key: ledger.broken_plant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9317332148019200
+    m_Key: director.mop.take
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9317332177379328
+    m_Key: director.mop.return
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9317332177379329
+    m_Key: director.mop.busy
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

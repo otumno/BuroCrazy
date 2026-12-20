@@ -21,11 +21,11 @@ public class Action_GoToToilet : StaffAction
         
         // Условие: потребность выше порога и сотрудник не на перерыве по другой причине
         // Шкала 0-100, поэтому делим порог на 100f
-        return staff.bladder >= (bladderThreshold * 100f) && !staff.IsOnBreak();
+        return staff.CanVisitToilet && staff.bladder >= (bladderThreshold * 100f) && !staff.IsOnBreak();
     }
 
     // По приказу идут, даже если не приспичило. Перерыв приказ и так прерывает (StaffController.ReceiveOrder).
-    public override bool CanBeOrdered(StaffController staff) => staff.IsOnDuty();
+    public override bool CanBeOrdered(StaffController staff) => staff.IsOnDuty() && staff.CanVisitToilet;
 
     public override float CalculateUtility(StaffController staff)
     {

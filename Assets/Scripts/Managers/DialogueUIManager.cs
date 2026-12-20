@@ -741,8 +741,7 @@ namespace Managers
 
                     case EndNode.DialogueOutcome.GoToCashier:
                         currentClientContext.billToPay += 100;
-                        currentClientContext.stateMachine?.SetGoal(Managers.ClientSpawner.GetCashierZone()?.waitingWaypoint);
-                        currentClientContext.stateMachine?.SetState(ClientState.MovingToGoal);
+                        currentClientContext.stateMachine?.RequestPayment();
                         break;
 
                     case EndNode.DialogueOutcome.BecomeConfused:

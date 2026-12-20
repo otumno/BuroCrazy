@@ -7,7 +7,7 @@ using Gameplay; // Подключаем пространство имен с Off
 using Clinch;
 using Enums;
 
-public class ProcessDocumentCat2Executor : ActionExecutor
+public class ProcessDocumentCat2Executor : OfficeServiceExecutor
 {
     public override bool IsInterruptible => false;
     
@@ -40,12 +40,16 @@ public class ProcessDocumentCat2Executor : ActionExecutor
         }
 
         if (!TryBeginClientService(client)) { FinishAction(false); yield break; }
-        var cashierDestination = ClientSpawner.GetCashierZone()?.waitingWaypoint;
-        if (cashierDestination == null)
+        if (!client.stateMachine.CertificateVisit)
         {
-            Debug.LogWarning("[ClientServiceTrace] No cashier destination; document and bill unchanged.", clerk);
-            FinishAction(false);
+            yield return HandleOtherVisit(clerk, client);
             yield break;
+        }
+        if (client.stateMachine.NeedsFiles)
+        {
+            yield return staff.FetchReceptionFiles(client, staff.assignedWorkstation);
+            if (!CanServeAtWorkstation(client) || client.stateMachine.NeedsFiles || !IsAtWorkstation)
+            { FinishAction(false); yield break; }
         }
 
         // --- КЛИНЧ-ПРОВЕРКА (НЕЗАВИСИМЫЕ КУБИКИ) ---
@@ -115,7 +119,7 @@ public class ProcessDocumentCat2Executor : ActionExecutor
         clerk.SetState(ClerkController.ClerkState.Working);
         
         // 1. Проверяем, правильный ли бланк у клиента
-        if (client.docHolder.GetCurrentDocumentType() != DocumentType.Form2) 
+        if (client.docHolder.GetCurrentDocumentType() != client.stateMachine.RequiredForm)
         {
             clerk.thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("staff.service.wrong_form"), 3f, Color.yellow);
             client.ApplyStressJump(client.stressJump_Refusal);
@@ -219,7 +223,7 @@ public class ProcessDocumentCat2Executor : ActionExecutor
         if (flyingDoc != null) Destroy(flyingDoc); // Уничтожаем старый бланк на столе
 
         // Ищем префаб сертификата в DocumentHolder'е клиента
-        GameObject certificatePrefab = client.docHolder.GetPrefabForType(DocumentType.Certificate2); 
+        GameObject certificatePrefab = client.docHolder.GetPrefabForType(client.stateMachine.Certificate);
         
         if (certificatePrefab != null && deskPoint != null && clientHand != null && client.stateMachine != null)
         {
@@ -234,23 +238,22 @@ public class ProcessDocumentCat2Executor : ActionExecutor
                 !CanServeAtWorkstation(client) || Time.time >= flightDeadline);
             if (!arrived || newCertGO == null || !CanServeAtWorkstation(client) || client.docHolder == null)
             { FinishAction(false); yield break; }
-            client.docHolder.ReceiveTransferredDocument(DocumentType.Certificate2, newCertGO);
+            client.docHolder.ReceiveTransferredDocument(client.stateMachine.Certificate, newCertGO);
         }
         else 
         {
             // Если анимация не удалась, используем старый метод
             if (client.stateMachine != null) 
-                client.docHolder.SetDocument(DocumentType.Certificate2); 
+                client.docHolder.SetDocument(client.stateMachine.Certificate);
         }
         // --- Конец анимации выдачи ---
 
         // 5. Отправляем в кассу
         if (client.stateMachine != null) // Проверяем, что клиент еще тут
         {
-            client.billToPay += 250; 
+            client.billToPay += client.stateMachine.CertificateFee;
             clerk.thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("staff.service.go_to_cashier"), 3f, Color.green);
-            client.stateMachine.SetGoal(cashierDestination);
-            client.stateMachine.SetState(ClientState.MovingToGoal);
+            client.stateMachine.RequestPayment();
         }
         
         documentCommitted = true;

@@ -17,6 +17,7 @@ namespace Managers
         public List<LimitedCapacityZone> cashierZones;
         public LimitedCapacityZone toiletZone;
         public LimitedCapacityZone directorReceptionZone;
+        public Waypoint receptionFiles;
         public Waypoint exitWaypoint;
         public FormTable formTable;
 

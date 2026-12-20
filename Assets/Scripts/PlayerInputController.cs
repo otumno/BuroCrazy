@@ -20,14 +20,14 @@ public class PlayerInputController : MonoBehaviour
     public LayerMask movementLayerMask;
     public GameObject clickMarkerPrefab;
 	
-    [Tooltip("Слой(и), на котором находятся коллайдеры персонала для взаимодействия (правый клик)")]
+    [Tooltip("Слои коллайдеров персонала для взаимодействия по ЛКМ и ПКМ")]
     public LayerMask staffInteractionLayerMask;
 
     [Header("Ссылки для взаимодействия")]
     [Tooltip("Перетащите сюда объект ActionConfigPopup из UI")]
     public ActionConfigPopupUI actionConfigPopup;
 
-    [Tooltip("Меню приказов по ПКМ на сотруднике (создаётся командой Bureau → Create Staff Order Menu)")]
+    [Tooltip("Меню приказов по клику на сотруднике (создаётся командой Bureau → Create Staff Order Menu)")]
     public StaffOrderMenuUI staffOrderMenu;
     
     [Tooltip("Курсор-контроллер для смены курсора во время катсцен")]
@@ -160,8 +160,16 @@ public class PlayerInputController : MonoBehaviour
         }
 #endif
 
+        // Physics2DRaycaster также видит коллайдер подсветки сотрудника на слое HoverController.
+        // При нажатии проверяем именно UI под курсором, а не попадание в любой объект EventSystem.
+        bool leftClick = Input.GetMouseButtonDown(0);
+        bool rightClick = Input.GetMouseButtonDown(1);
+        bool overUI = leftClick || rightClick
+            ? IsPointerOverUI(Input.mousePosition)
+            : EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+
         // --- HOVER ДЛЯ КЛИНЧЕЙ ---
-        if (!EventSystem.current.IsPointerOverGameObject())
+        if (!overUI)
         {
             Vector2 mousePos = mainCamera.ScreenToWorldPoint(Input.mousePosition);
             Collider2D[] hoverHits = Physics2D.OverlapCircleAll(mousePos, 0.8f);
@@ -197,14 +205,15 @@ public class PlayerInputController : MonoBehaviour
         // ========================================================
         
         // 1. Первый клик (нажали кнопку)
-        if (Input.GetMouseButtonDown(0))
+        if (leftClick)
         {
-            if (EventSystem.current.IsPointerOverGameObject()) return;
+            if (overUI) return;
             if (DirectorAvatarController.Instance != null && DirectorAvatarController.Instance.IsInUninterruptibleAction) return;
 
             Vector2 clickWorldPosition = mainCamera.ScreenToWorldPoint(Input.mousePosition);
 
-            foreach (var hit in Physics2D.OverlapPointAll(clickWorldPosition))
+            var hits = Physics2D.OverlapPointAll(clickWorldPosition);
+            foreach (var hit in hits)
             {
                 var client = hit.GetComponentInParent<ClientPathfinding>();
                 if (client == null || client.stateMachine == null || client.stateMachine.GetCurrentState() != ClientState.Enraged) continue;
@@ -220,6 +229,14 @@ public class PlayerInputController : MonoBehaviour
                 _isHoldingMouse = false; // Клинч обработан, не переходим в режим бега
                 return; 
             }
+
+            if (DirectorAvatarController.Instance != null && DirectorAvatarController.Instance.TryUseMop(clickWorldPosition))
+            {
+                _isHoldingMouse = false;
+                return;
+            }
+
+            if (staffOrderMenu != null && TryOpenStaffMenu(clickWorldPosition, hits)) return;
 
             // Если не кликнули по клинчу - активируем режим удержания
             _isHoldingMouse = true;
@@ -243,7 +260,7 @@ public class PlayerInputController : MonoBehaviour
         if (_isHoldingMouse && Input.GetMouseButton(0))
         {
             // Перестаем бежать за мышью, если навели на UI
-            if (EventSystem.current.IsPointerOverGameObject()) return; 
+            if (overUI) return;
 
             if (DirectorAvatarController.Instance != null && DirectorAvatarController.Instance.IsInUninterruptibleAction)
             {
@@ -265,27 +282,44 @@ public class PlayerInputController : MonoBehaviour
 
 
         // --- ПРАВЫЙ КЛИК (взаимодействие с персоналом) ---
-        if (Input.GetMouseButtonDown(1))
+        if (rightClick && !overUI)
         {
-            if (EventSystem.current.IsPointerOverGameObject()) return;
-            if(DirectorAvatarController.Instance != null && DirectorAvatarController.Instance.IsInUninterruptibleAction) return;
-            
-            RaycastHit2D hit = Physics2D.Raycast(
-                mainCamera.ScreenToWorldPoint(Input.mousePosition),
-                Vector2.zero,
-                Mathf.Infinity, 
-                staffInteractionLayerMask 
-            );
-            
-            if (hit.collider != null)
-            {
-                StaffController clickedStaff = hit.collider.GetComponentInParent<StaffController>();
-                if (clickedStaff != null && !(clickedStaff is DirectorAvatarController))
-                {
-                    OpenStaffInteraction(clickedStaff);
-                }
-            }
+            if (DirectorAvatarController.Instance != null && DirectorAvatarController.Instance.IsInUninterruptibleAction) return;
+            Vector2 point = mainCamera.ScreenToWorldPoint(Input.mousePosition);
+            TryOpenStaffMenu(point, Physics2D.OverlapPointAll(point, staffInteractionLayerMask));
         }
+    }
+
+    public static bool IsPointerOverUI(Vector2 position)
+    {
+        var events = EventSystem.current;
+        if (events == null) return false;
+        var results = new System.Collections.Generic.List<RaycastResult>();
+        events.RaycastAll(new PointerEventData(events) { position = position }, results);
+        return results.Exists(hit => hit.module is UnityEngine.UI.GraphicRaycaster);
+    }
+
+    private bool TryOpenStaffMenu(Vector2 point, Collider2D[] hits)
+    {
+        // Посетители и сотрудники делят слой Client, первый коллайдер может принадлежать посетителю.
+        StaffController nearest = null;
+        float bestDistance = float.PositiveInfinity;
+        foreach (var hit in hits)
+        {
+            if ((staffInteractionLayerMask.value & (1 << hit.gameObject.layer)) == 0) continue;
+            var staff = hit.GetComponentInParent<StaffController>();
+            if (staff == null || staff is DirectorAvatarController || !staff.isActiveAndEnabled || !staff.IsOnDuty()) continue;
+            float distance = ((Vector2)staff.transform.position - point).sqrMagnitude;
+            if (distance >= bestDistance) continue;
+            nearest = staff;
+            bestDistance = distance;
+        }
+
+        if (nearest == null) return false;
+        _isHoldingMouse = false;
+        _lastTargetWaypoint = null;
+        OpenStaffInteraction(nearest);
+        return true;
     }
 
     private void OpenStaffInteraction(StaffController targetStaff)

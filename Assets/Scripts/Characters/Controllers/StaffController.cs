@@ -47,7 +47,7 @@ public class StaffController : MonoBehaviour
         { TraitType.Sprinter, new TraitStaticData { LocalizationKey = "trait.sprinter", Name = "Спринтер", Description = "Бежит быстро, но недолго" } },
         { TraitType.Panicky, new TraitStaticData { LocalizationKey = "trait.panicky", Name = "Паникёр", Description = "Ускоряется при скоплении людей" } },
         { TraitType.Loudmouth, new TraitStaticData { LocalizationKey = "trait.loudmouth", Name = "Несдержанный", Description = "Внезапно кричит от стресса" } },
-        { TraitType.ToiletRush, new TraitStaticData { LocalizationKey = "trait.toiletrush", Name = "Туалетная Тревога", Description = "Бежит в туалет быстрее" } }
+        { TraitType.ToiletRush, new TraitStaticData { LocalizationKey = "trait.toiletrush", Name = "Слабый мочевой пузырь", Description = "Чаще прерывает работу, чтобы сходить в туалет" } }
     };
 
     public bool HasTrait(TraitType type) => permanentTrait == type;
@@ -572,13 +572,7 @@ public class StaffController : MonoBehaviour
                 float energyDelta = aiConfig.baseEnergyLoss * energyResilience * needsElapsed;
                 energyDelta = ApplyTraitModifiers("Energy", energyDelta);
                 energy = Mathf.Clamp(energy - energyDelta, 0f, 100f);
-                
-                // Bladder: растет, модификатор - resilience
-                float bladderResilience = 1f - (skills.sedentaryResilience * 0.5f);
-                float bladderDelta = aiConfig.baseBladderGain * bladderResilience * needsElapsed;
-                bladderDelta = ApplyTraitModifiers("Bladder", bladderDelta);
-                bladder = Mathf.Clamp(bladder + bladderDelta, 0f, 100f);
-                
+
                 // Morale: падает, интроверты теряют медленнее
                 float moraleResilience = 1f - (skills.softSkills * 0.3f);
                 float moraleDelta = aiConfig.baseMoraleLoss * moraleResilience * needsElapsed;
@@ -600,7 +594,7 @@ public class StaffController : MonoBehaviour
                 {
                     stressDelta *= aiConfig.messStressMultiplier;
                 }
-                stressDelta = ApplyTraitModifiers("Stress", stressDelta);
+                stressDelta = ApplyTraitModifiers("Stress", stressDelta) * OfficeDecoration.StressFactor(transform.position);
                 stress = Mathf.Clamp(stress + stressDelta, 0f, 100f);
             }
 #if DEBUG_ENABLED
@@ -613,6 +607,14 @@ public class StaffController : MonoBehaviour
             
             // === ОБРАБОТКА ТРЕЙТОВ ===
             ProcessTraitBehavior();
+            if ((stress >= 90f || morale <= 10f) && Time.time >= nextOutburst && Random.value < .05f &&
+                OfficeDecoration.TryBreak(transform.position))
+            {
+                nextOutburst = Time.time + 60f;
+                thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("staff.outburst"), 2f, Color.red);
+            }
+            if (CanVisitToilet && Random.value < ToiletNeed.Chance(HasTrait(TraitType.ToiletRush), needsElapsed)
+                && TryInterruptForToilet()) continue;
 
             // 2. Если заняты делом - проверяем можно ли прервать
             if (currentExecutor != null)
@@ -686,19 +688,29 @@ public class StaffController : MonoBehaviour
         return false;
     }
 
-    private bool TryStartToiletBreak()
+    private float nextOutburst;
+    public bool CanVisitToilet => !(currentAction is Action_GoToToilet) &&
+        Time.time >= lastToiletBreak + ToiletNeed.Cooldown(HasTrait(TraitType.ToiletRush));
+
+    public void CompleteToiletBreak()
     {
-        var toiletPoints = ScenePointsRegistry.Instance?.toiletPoints;
-        if (toiletPoints != null && toiletPoints.Count > 0)
-        {
-            var targetPoint = toiletPoints[Random.Range(0, toiletPoints.Count)];
-            if (targetPoint != null && targetPoint.transform != null)
-            {
-                needCoroutine = StartCoroutine(ToiletRoutine(targetPoint.transform.position));
-                return true;
-            }
-        }
-        return false;
+        lastToiletBreak = Time.time;
+        bladder = 0f;
+    }
+
+    private bool TryInterruptForToilet()
+    {
+        var action = GetAutonomousActions().OfType<Action_GoToToilet>().FirstOrDefault();
+        if (action == null || ScenePointsRegistry.Instance?.staffToiletPoint == null) return false;
+        currentExecutor?.Interrupt();
+        if (arrivalCoroutine != null) StopCoroutine(arrivalCoroutine);
+        if (needCoroutine != null) StopCoroutine(needCoroutine);
+        arrivalCoroutine = needCoroutine = null;
+        agentMover?.Stop();
+        if (IsOnBreak()) EndBreak();
+        bladder = 100f;
+        ExecuteAction(action);
+        return true;
     }
 
     private IEnumerator BreakRoutine(Vector3 breakPos)
@@ -718,26 +730,7 @@ public class StaffController : MonoBehaviour
                 elapsed += Time.deltaTime;
                 yield return null;
             }
-            lastToiletBreak = Time.time;
             hasTakenBreakInCurrentPeriod = true;
-            yield return ReturnAfterNeed();
-        }
-        finally { ClearNeedActivity(); needCoroutine = null; }
-    }
-
-    private IEnumerator ToiletRoutine(Vector3 toiletPos)
-    {
-        BeginNeedActivity(true);
-        try
-        {
-            thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("staff.toilet.started"), 2f, Color.white);
-            yield return MoveToTarget(toiletPos, "AtToilet");
-            if (Vector2.Distance(transform.position, toiletPos) > 2f) yield break;
-            CurrentSubStatus = UI.GameText.Get("staff.toilet.using");
-            yield return new WaitForSeconds(15f);
-            lastToiletBreak = Time.time;
-            bladder = 0f;
-            stress *= 0.7f;
             yield return ReturnAfterNeed();
         }
         finally { ClearNeedActivity(); needCoroutine = null; }
@@ -756,13 +749,6 @@ public class StaffController : MonoBehaviour
     {
         if (currentExecutor != null || (agentMover != null && agentMover.IsMoving()) || IsOnBreak())
             return false;
-
-        // Туалет
-        if (stress >= stressThresholdToilet &&
-            Time.time - lastToiletBreak >= toiletBreakCooldown)
-        {
-            if (TryStartToiletBreak()) return true;
-        }
 
         // Перерыв - проверяем периодически с вариацией
         if (Time.time - lastBreakCheckTime >= breakCheckInterval)
@@ -1216,6 +1202,29 @@ public class StaffController : MonoBehaviour
     }
 
     // --- Вспомогательные методы ---
+
+    public IEnumerator FetchReceptionFiles(ClientPathfinding client, ServicePoint desk)
+    {
+        var files = ClientSpawner.Instance?.receptionFiles;
+        if (files == null || desk == null || desk.clerkStandPoint == null) yield break;
+        CurrentSubStatus = UI.GameText.Get("staff.reception.files");
+        thoughtBubble?.ShowPriorityMessage(CurrentSubStatus, 3f, Color.cyan);
+        yield return MoveToTarget(files.transform.position, "GoingForDocuments");
+        bool collected = files != null && Vector2.Distance(transform.position, files.transform.position) < 1f;
+        var stack = GetComponent<StackHolder>();
+        if (collected)
+        {
+            yield return new WaitForSeconds(1f);
+            stack?.ShowSingleDocumentSprite();
+        }
+        if (desk != null && desk.clerkStandPoint != null)
+            yield return MoveToTarget(desk.clerkStandPoint.position, "Working");
+        stack?.HideStack();
+        CurrentSubStatus = "";
+        if (collected && desk != null && desk.CurrentClient == client && client != null && client.CanContinueService &&
+            desk.clerkStandPoint != null && Vector2.Distance(transform.position, desk.clerkStandPoint.position) < 1f)
+            client.stateMachine.FilesCollected();
+    }
 
     public virtual IEnumerator MoveToTarget(Vector3 targetPosition, string stateOnArrival)
     {

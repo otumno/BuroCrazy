@@ -29,7 +29,7 @@ public class ClientStateMachine : MonoBehaviour
     private ClientState currentState = ClientState.Spawning;
     public ClientState GetCurrentState() => currentState;
 
-    private Waypoint currentGoal, previousGoal;
+    private Waypoint currentGoal;
     public Waypoint GetCurrentGoal() => currentGoal;
     
     private LimitedCapacityZone targetZone; // Зона, в которую пытаемся войти или уже вошли
@@ -55,9 +55,164 @@ public class ClientStateMachine : MonoBehaviour
     private int actionVersion;
     private Coroutine zonePatienceCoroutine;
 
+    public int ReferredDesk { get; private set; }
+    public bool OnToiletBreak { get; private set; }
+    public bool NeedsFiles { get; private set; }
+    public bool WeakBladder { get; private set; }
+    private float nextNeedCheck, toiletReadyAt;
+    private Waypoint resumeGoal;
+    private ClientState resumeState;
+    public const int AnyOffice = -2;
+    public bool Registered { get; private set; }
+    public bool PersonalVisit => parent.mainGoal == ClientGoal.DirectorApproval || parent.mainGoal == ClientGoal.DirectorAudience;
+    public bool CertificateVisit => parent.mainGoal == ClientGoal.GetCertificate1 || parent.mainGoal == ClientGoal.GetCertificate2;
+    public DocumentType RequiredForm => parent.mainGoal == ClientGoal.GetCertificate1 ? DocumentType.Form1 : DocumentType.Form2;
+    public DocumentType Certificate => parent.mainGoal == ClientGoal.GetCertificate1 ? DocumentType.Certificate1 : DocumentType.Certificate2;
+    public int CertificateFee => parent.mainGoal == ClientGoal.GetCertificate1 ? 100 : 250;
+    public string Direction => UI.GameText.Get(PersonalVisit ? "place.director_reception" : "activity.waiting_office");
+
+    public void CompleteRegistration()
+    {
+        if (Registered || !parent.CanContinueService) return;
+        Registered = true;
+        ClientQueueManager.Instance.RemoveClientFromQueue(parent);
+        myQueueNumber = -1;
+        if (PersonalVisit)
+        {
+            SetGoal(ClientSpawner.Instance.directorReceptionZone.waitingWaypoint);
+            SetState(ClientState.MovingToGoal);
+            return;
+        }
+        NeedsFiles = CertificateVisit && Random.value < .3f;
+        float chance = Gameplay.AIBalanceConfig.Instance != null ? Gameplay.AIBalanceConfig.Instance.queueJumperChance : .1f;
+        parent.isQueueJumper = Random.value < chance;
+        if (parent.isQueueJumper)
+        {
+            parent.GetVisuals()?.SetEmotion(Emotion.Sly);
+            parent.ShowThoughtBubble("Мне только спросить!", 3f);
+            ReportQueueJump();
+        }
+        WaitInLobby(AnyOffice);
+        if (parent.mainGoal == ClientGoal.VisitToilet) DecideToVisitToilet();
+    }
+
+    public void FinishConsultation()
+    {
+        if (parent.mainGoal == ClientGoal.PayTax)
+        {
+            parent.billToPay = Random.Range(20, 121);
+            RequestPayment();
+            return;
+        }
+        parent.isQueueJumper = false;
+        parent.isLeavingSuccessfully = true;
+        parent.reasonForLeaving = ClientPathfinding.LeaveReason.Processed;
+        SetGoal(ClientSpawner.Instance.exitWaypoint);
+        SetState(ClientState.Leaving);
+    }
+
+    public void RequestPayment()
+    {
+        parent.StopDirectorWaitTimer();
+        parent.isQueueJumper = false;
+        WaitInLobby(4);
+    }
+
+    private void WaitInLobby(int desk)
+    {
+        StopAllActionCoroutines();
+        var queue = ClientQueueManager.Instance;
+        queue.RemoveClientFromQueue(parent);
+        ReferredDesk = desk;
+        myQueueNumber = -1;
+        queue.Refer(this);
+        SetGoal(queue.ChooseNewGoal(parent));
+        SetState(currentGoal != null ? ClientState.MovingToGoal : ClientState.AtWaitingArea);
+    }
+
+    public bool TryDispatchReferral()
+    {
+        if (ReferredDesk == 0 || !parent.CanContinueService || assignedServicePoint != null) return true;
+        if (OnToiletBreak || (currentState != ClientState.SittingInWaitingArea &&
+            currentState != ClientState.AtWaitingArea)) return false;
+        if (ArchiveRequestManager.Instance?.IsWaitingForCourier(parent) == true) return false;
+        var providers = ReferredDesk == AnyOffice
+            ? ClientSpawner.GetServiceProvidersForDeskType(1).Concat(ClientSpawner.GetServiceProvidersForDeskType(2))
+            : ClientSpawner.GetServiceProvidersForDeskType(ReferredDesk);
+        foreach (var provider in providers)
+        {
+            var desk = provider.GetWorkstation();
+            if (!provider.IsAvailableToServe || desk.CurrentClient != null || desk.clerkStandPoint == null ||
+                !(provider is MonoBehaviour worker) ||
+                Vector2.Distance(worker.transform.position, desk.clerkStandPoint.position) > 1f) continue;
+            if (provider is ClerkController clerk && ReferredDesk != 4 &&
+                !clerk.activeActions.Any(a => desk.deskId == 1 ? a is ProcessDocumentCat1Action :
+                    a is ProcessDocumentCat2Action && clerk.currentRank != null && clerk.currentRank.rankLevel >= a.minRankRequired))
+                continue;
+            if (provider is InternController && parent.mainGoal == ClientGoal.GetArchiveRecord) continue;
+            if (ReferredDesk == 4 && !(provider is DirectorAvatarController) &&
+                !(provider is ClerkController accountant && accountant.IsDoingBooks)) continue;
+            if (TryGetCalledToSpecificDesk(desk.clientStandPoint, myQueueNumber, provider)) return true;
+        }
+        return false;
+    }
+
+    public void FilesCollected() => NeedsFiles = false;
+
+    public bool IsCuttingIn => parent != null && parent.isQueueJumper && parent.CanContinueService &&
+        parent.billToPay == 0 && !OnToiletBreak;
+
+    private void ReturnToRegistration()
+    {
+        if (Registered) { RejoinOfficeQueue(); return; }
+        parent.isQueueJumper = false;
+        StopAllActionCoroutines();
+        var queue = ClientQueueManager.Instance;
+        queue.RemoveClientFromQueue(parent);
+        myQueueNumber = -1;
+        ReferredDesk = 0;
+        var terminal = Objects.TicketTerminal.Instance;
+        if (terminal != null && terminal.GetStandWaypoint() != null)
+        {
+            SetGoal(terminal.GetStandWaypoint());
+            SetState(ClientState.MovingToTerminal);
+        }
+        else
+        {
+            queue.JoinQueue(parent);
+            myQueueNumber = queue.queue[parent];
+            SetGoal(queue.ChooseNewGoal(parent));
+            SetState(ClientState.MovingToGoal);
+        }
+    }
+
+    public void RejoinOfficeQueue()
+    {
+        parent.isQueueJumper = false;
+        WaitInLobby(AnyOffice);
+    }
+
+    private void ReportQueueJump()
+    {
+        GuardManager.Instance?.ReportViolator(gameObject);
+        foreach (var other in FindObjectsByType<ClientPathfinding>(FindObjectsSortMode.None))
+            if (other != parent && other.CanContinueService && other.babushkaFactor < .8f &&
+                !other.isQueueJumper) other.ApplyStressJump(.05f);
+        foreach (var worker in FindObjectsByType<StaffController>(FindObjectsSortMode.None))
+        {
+            if (!worker.IsOnDuty() || worker.currentRole == StaffController.Role.Director ||
+                worker.HasTrait(StaffController.TraitType.Sloppy)) continue;
+            if (worker.HasTrait(StaffController.TraitType.Loudmouth) ||
+                worker.HasTrait(StaffController.TraitType.Panicky) || worker.skills.pedantry >= .5f)
+                worker.AddStress(5f);
+        }
+    }
+
     public void Initialize(ClientPathfinding p)
     {
         parent = p;
+        WeakBladder = Random.value < .1f;
+        nextNeedCheck = Time.time + 1f;
         logger = GetComponent<CharacterStateLogger>();
         actionDiary = GetComponent<ActionDiary>();
 
@@ -146,12 +301,22 @@ public class ClientStateMachine : MonoBehaviour
             }
 
             // 3. Применяем стресс
-            parent.AddStress(checkInterval * currentMultiplier);
+            if (Time.time >= nextNeedCheck)
+            {
+                float elapsed = 1f + Time.time - nextNeedCheck;
+                nextNeedCheck = Time.time + 1f;
+                if (Random.value < ToiletNeed.Chance(WeakBladder, elapsed)) DecideToVisitToilet();
+                if (ReferredDesk != 0 && assignedServicePoint != null &&
+                    ClientSpawner.GetServiceProviderAtDesk(assignedServicePoint) != myServiceProvider)
+                    WaitInLobby(ReferredDesk);
+            }
+            parent.AddStress(checkInterval * currentMultiplier * OfficeDecoration.StressFactor(transform.position));
             if (currentState == ClientState.Grumbling) continue;
 
             // 4. Проверка перехода в Grumbling (промежуточное недовольство)
             bool hasServiceAppointment = assignedServicePoint != null && assignedServicePoint.CurrentClient == parent;
-            if (!hasServiceAppointment && currentState != ClientState.Grumbling && parent.canGrumble &&
+            if (!hasServiceAppointment && !OnToiletBreak && ReferredDesk == 0 && !parent.isQueueJumper &&
+                (currentState == ClientState.AtWaitingArea || currentState == ClientState.SittingInWaitingArea) && parent.canGrumble &&
                 parent.PatienceHeat >= parent.GetEffectiveGrumblingThreshold() && parent.PatienceHeat < 1.0f)
             {
                 // Начинает ворчать - лог убран
@@ -406,7 +571,7 @@ public class ClientStateMachine : MonoBehaviour
                 if (!actionExecutor.ReachedDestination)
                 {
                     ClientQueueManager.Instance?.OnClientLeavesWaitingZone(parent);
-                    SetState(ClientState.Confused);
+                    SetState(ClientState.AtWaitingArea);
                     break;
                 }
                 SetState(ClientState.SittingInWaitingArea);
@@ -507,7 +672,6 @@ public class ClientStateMachine : MonoBehaviour
         
         if (newState == ClientState.Confused)
         {
-            previousGoal = currentGoal;
             feedbackController.PlayStateSound(ClientState.Confused);
         }
 
@@ -613,81 +777,7 @@ public class ClientStateMachine : MonoBehaviour
     private void DecideInitialGoal()
     {
         targetZone = null;
-        
-        // 1. Проверка на Наглеца (Пролазу)
-        float jumperChance = Gameplay.AIBalanceConfig.Instance != null ? Gameplay.AIBalanceConfig.Instance.queueJumperChance : 0.1f;
-        if (Random.value < jumperChance)
-        {
-            parent.isQueueJumper = true;
-            parent.GetVisuals()?.SetEmotion(Emotion.Sly);
-            // Звук убран отсюда, он проиграется при пересечении EntranceTrigger
-            
-            LimitedCapacityZone impoliteZone = null;
-            switch (parent.mainGoal)
-            {
-                case ClientGoal.GetCertificate1: impoliteZone = ClientSpawner.GetDesk1Zone(); break;
-                case ClientGoal.GetCertificate2: impoliteZone = ClientSpawner.GetDesk2Zone(); break;
-                case ClientGoal.PayTax: impoliteZone = ClientSpawner.GetCashierZone(); break;
-                case ClientGoal.AskAndLeave: impoliteZone = ClientSpawner.GetRegistrationZone(); break;
-                case ClientGoal.VisitToilet: impoliteZone = ClientSpawner.GetToiletZone(); break;
-            }
-
-            if (impoliteZone != null && impoliteZone.waitingWaypoint != null)
-            {
-                // Наглец встает в систему (получит скрытый номер 10000+) и ВЛЕЗАЕТ БЕЗ ОЧЕРЕДИ
-                ClientQueueManager.Instance.JoinQueue(parent);
-                
-                // Устанавливаем локальный номер очереди для наглеца
-                if (ClientQueueManager.Instance.queue.TryGetValue(parent, out int queueNum))
-                {
-                    myQueueNumber = queueNum;
-                }
-                
-                impoliteZone.JumpQueue(parent.gameObject);
-                
-                SetGoal(impoliteZone.waitingWaypoint);
-                SetState(ClientState.MovingToGoal); // Идет стоять над душой у клерка
-                
-                // Показываем наглое сообщение в бабле
-                string[] rudeMessages = {
-                    "Мне только спросить!",
-                    "Я требую немедленно!",
-                    "У меня нет времени ждать!",
-                    "Я тут главный!",
-                    "Это займёт секунду!"
-                };
-                string rudeMsg = rudeMessages[Random.Range(0, rudeMessages.Length)];
-                parent.ShowThoughtBubble(rudeMsg, 3f);
-                
-                return;
-            }
-            else
-            {
-                // Защита: если зоны нет, он становится обычным клиентом и идет за талоном
-                parent.isQueueJumper = false;
-            }
-        }
-
-        // 2. Честный клиент идет к терминалу
-        if (Objects.TicketTerminal.Instance != null && Objects.TicketTerminal.Instance.GetStandWaypoint() != null)
-        {
-            SetGoal(Objects.TicketTerminal.Instance.GetStandWaypoint());
-            SetState(ClientState.MovingToTerminal);
-        }
-        else
-        {
-            // Фоллбэк, если терминала нет на сцене
-            Waypoint initialGoal = (parent.mainGoal == ClientGoal.VisitToilet)
-                ? ClientSpawner.GetToiletZone()?.waitingWaypoint
-                : ClientQueueManager.Instance.ChooseNewGoal(parent);
-
-            if (initialGoal != null)
-            {
-                SetGoal(initialGoal);
-                SetState(ClientState.MovingToGoal);
-            }
-            else SetState(ClientState.Confused);
-        }
+        ReturnToRegistration();
     }
 
     private IEnumerator GetTicketRoutine()
@@ -723,17 +813,14 @@ public class ClientStateMachine : MonoBehaviour
         // JoinQueue завершён - лог убран
 
         // Выбираем место для ожидания
-        Waypoint nextGoal = (parent.mainGoal == ClientGoal.VisitToilet)
-            ? ClientSpawner.GetToiletZone()?.waitingWaypoint
-            : ClientQueueManager.Instance.ChooseNewGoal(parent);
+        Waypoint nextGoal = ClientQueueManager.Instance.ChooseNewGoal(parent);
             
         // nextGoal лог убран
         
         if (nextGoal != null)
         {
             SetGoal(nextGoal);
-            Transform seat = parent.mainGoal == ClientGoal.VisitToilet
-                ? null : ClientQueueManager.Instance.FindSeatForClient(parent);
+            Transform seat = ClientQueueManager.Instance.FindSeatForClient(parent);
             // seat лог убран
             if (seat != null) GoToSeat(seat);
             else SetState(ClientState.MovingToGoal);
@@ -839,22 +926,8 @@ public class ClientStateMachine : MonoBehaviour
         // Проверка: это точка ожидания в зоне очереди?
         if (ClientQueueManager.Instance.IsWaypointInWaitingZone(currentGoal))
         {
-            if (parent.isQueueJumper)
-            {
-                // Наглецы не сидят с обычными людьми! Возвращаем их упрямо стоять у стойки.
-                if (targetZone != null && targetZone.waitingWaypoint != null)
-                {
-                    SetGoal(targetZone.waitingWaypoint);
-                    SetState(ClientState.MovingToGoal);
-                }
-                else
-                {
-                    SetState(ClientState.Confused);
-                }
-                yield break;
-            }
 
-            // Для обычных клиентов:
+
             Transform seat = ClientQueueManager.Instance.FindSeatForClient(parent);
             if (seat != null)
             {
@@ -891,6 +964,8 @@ public class ClientStateMachine : MonoBehaviour
         if (!IsInsideZoneState(newState) && newState != ClientState.WaitingForDocument && !walkingToAssignedDesk)
             ReleaseServiceAssignment();
 
+        if (IsLeavingState(newState) || newState == ClientState.Enraged)
+            ClientQueueManager.Instance?.OnClientLeavesWaitingZone(parent);
         if (IsLeavingState(newState) && myQueueNumber != -1)
         {
             if (newState != ClientState.Leaving || parent?.reasonForLeaving != ClientPathfinding.LeaveReason.Processed)
@@ -937,6 +1012,12 @@ public class ClientStateMachine : MonoBehaviour
         DocumentType docToGet = (parent.mainGoal == ClientGoal.GetCertificate1) ? DocumentType.Form1 : DocumentType.Form2;
         if (docToGet != DocumentType.None) parent.docHolder.SetDocument(docToGet);
 
+        if (ReferredDesk == AnyOffice)
+        {
+            zoneToReturnTo = null;
+            WaitInLobby(AnyOffice);
+            yield break;
+        }
         if (zoneToReturnTo != null && zoneToReturnTo.waitingWaypoint != null)
         {
             SetGoal(zoneToReturnTo.waitingWaypoint);
@@ -970,37 +1051,20 @@ public class ClientStateMachine : MonoBehaviour
         yield return new WaitForSeconds(3f);
 
         // 2. Кидаем кубик на память (бабушки забывают чаще)
-        float recoveryChance = 0.5f - (parent.babushkaFactor * 0.3f);
-        // Шанс вспомнить - лог убран
-        
-        Waypoint newGoal = null;
-
-        if (Random.value < recoveryChance && previousGoal != null)
+        if (OnToiletBreak) { ResumeAfterToilet(); yield break; }
+        if (IsCuttingIn) { ReturnToRegistration(); yield break; }
+        if (Registered && PersonalVisit && ReferredDesk == 0)
         {
-            // Вспомнил!
-            parent.ShowThoughtBubble("А, точно, вспомнил!", 2f);
-            newGoal = previousGoal;
-        }
-        else
-        {
-            // Не вспомнил! Идет обратно в зал ожидания
-            parent.ShowThoughtBubble("Придется всё начинать сначала...", 2.5f);
-            newGoal = ClientQueueManager.Instance.ChooseNewGoal(parent);
-        }
-        
-        yield return new WaitForSeconds(1.5f);
-
-        if (newGoal != null)
-        {
-            SetGoal(newGoal);
+            SetGoal(ClientSpawner.Instance.directorReceptionZone.waitingWaypoint);
             SetState(ClientState.MovingToGoal);
+            yield break;
         }
+        if (ReferredDesk != 0) { WaitInLobby(ReferredDesk); yield break; }
+        if (myQueueNumber < 0) ReturnToRegistration();
         else
         {
-            // Если даже в зал вернуться не смог - обижается и уходит
-            parent.reasonForLeaving = ClientPathfinding.LeaveReason.Upset;
-            SetGoal(ClientSpawner.Instance.exitWaypoint);
-            SetState(ClientState.LeavingUpset);
+            SetGoal(ClientQueueManager.Instance.ChooseNewGoal(parent));
+            SetState(ClientState.MovingToGoal);
         }
     }
 
@@ -1046,6 +1110,7 @@ public class ClientStateMachine : MonoBehaviour
     private IEnumerator EnragedRoutine()
     {
         GuardManager.Instance?.ReportViolator(parent.gameObject);
+        bool damaged = OfficeDecoration.TryBreak(transform.position);
         ClientQueueManager.Instance?.AddAngryClient(parent);
         
         // МУСОРИМ БУМАГАМИ ПРИ СРЫВЕ
@@ -1067,6 +1132,7 @@ public class ClientStateMachine : MonoBehaviour
         var mover = GetComponent<AgentMover>();
         while (Time.time < rageTimer && currentState == ClientState.Enraged)
         {
+            if (!damaged) damaged = OfficeDecoration.TryBreak(transform.position);
             string[] shouts = { "БЕЗОБРАЗИЕ!", "Я БУДУ ЖАЛОВАТЬСЯ!", "ВЫ ВСЕ УВОЛЕНЫ!" };
             thoughtController?.ShowPriorityMessage(shouts[Random.Range(0, shouts.Length)], 2f, Color.red);
             var affected = new System.Collections.Generic.HashSet<GameObject>();
@@ -1167,49 +1233,11 @@ public class ClientStateMachine : MonoBehaviour
     
     private IEnumerator PassedRegistrationRoutine() 
     { 
-        if (myQueueNumber != -1) ClientQueueManager.Instance.RemoveClientFromQueue(parent); 
-        
-        if (parent.billToPay > 0) { 
-            SetGoal(ClientSpawner.GetCashierZone().waitingWaypoint); 
-            SetState(ClientState.MovingToGoal); 
-            yield break; 
-        } 
-        
-        DocumentType docType = parent.docHolder.GetCurrentDocumentType(); 
-        ClientGoal goal = parent.mainGoal; 
-        Waypoint nextGoal = null; 
-        ClientState nextState = ClientState.MovingToGoal; 
-        
-        switch (goal) { 
-            case ClientGoal.PayTax: 
-                nextGoal = ClientSpawner.Instance.exitWaypoint; 
-                parent.isLeavingSuccessfully = true; 
-                parent.reasonForLeaving = ClientPathfinding.LeaveReason.Processed; 
-                break; 
-            case ClientGoal.GetCertificate1: 
-                nextGoal = (docType == DocumentType.Form1) ? ClientSpawner.GetDesk1Zone().waitingWaypoint : ClientSpawner.Instance.exitWaypoint; 
-                break; 
-            case ClientGoal.GetCertificate2: 
-                nextGoal = (docType == DocumentType.Form2) ? ClientSpawner.GetDesk2Zone().waitingWaypoint : ClientSpawner.Instance.exitWaypoint; 
-                break; 
-            default: 
-                nextGoal = ClientSpawner.Instance.exitWaypoint; 
-                parent.isLeavingSuccessfully = true; 
-                parent.reasonForLeaving = ClientPathfinding.LeaveReason.Processed; 
-                break; 
-        } 
-        
-        if (nextGoal == ClientSpawner.Instance.exitWaypoint) { 
-            nextState = ClientState.Leaving; 
-            if (parent.reasonForLeaving == ClientPathfinding.LeaveReason.Normal) { 
-                parent.reasonForLeaving = ClientPathfinding.LeaveReason.Upset; 
-            } 
-        } 
-        SetGoal(nextGoal); 
-        SetState(nextState); 
-        yield return null; 
+        if (myQueueNumber != -1) ClientQueueManager.Instance.RemoveClientFromQueue(parent);
+        CompleteRegistration();
+        yield break;
     }
-    
+
     private IEnumerator WaitForServiceRoutine()
     {
         yield return new WaitUntil(() => !IsInsideZoneState(currentState));
@@ -1275,6 +1303,8 @@ public class ClientStateMachine : MonoBehaviour
         if (queue == null) { SetState(ClientState.Confused); return; }
         queue.currentlyCalledNumbers.Remove(myQueueNumber);
         queue.clientsAwaitingResponse.Remove(myQueueNumber);
+        if (IsCuttingIn) { ReturnToRegistration(); return; }
+        if (ReferredDesk != 0) { WaitInLobby(ReferredDesk); return; }
         queue.JoinQueue(parent);
         if (queue.queue.TryGetValue(parent, out int ticket)) myQueueNumber = ticket;
         var goal = queue.ChooseNewGoal(parent);
@@ -1285,20 +1315,38 @@ public class ClientStateMachine : MonoBehaviour
 
     public void DecideToVisitToilet()
     {
-        if (currentState == ClientState.AtWaitingArea || currentState == ClientState.SittingInWaitingArea)
+        var entrance = ClientSpawner.GetToiletZone()?.waitingWaypoint;
+        if (OnToiletBreak || Time.time < toiletReadyAt || entrance == null || !parent.CanContinueService ||
+            currentState == ClientState.Spawning ||
+            currentGoal == null) return;
+
+        resumeState = currentState;
+        resumeGoal = targetZone != null ? targetZone.waitingWaypoint : currentGoal;
+        if (assignedServicePoint != null && assignedServicePoint.deskId == 0)
+            resumeGoal = ClientQueueManager.Instance.ChooseNewGoal(parent);
+        if (Registered && PersonalVisit && ReferredDesk == 0)
         {
-            var toiletEntrance = ClientSpawner.GetToiletZone()?.waitingWaypoint;
-            if (toiletEntrance == null)
-            {
-                Debug.LogWarning($"[ClientFlowTrace] {name}: toilet visit skipped, entrance is not configured.");
-                return;
-            }
-            StopAllActionCoroutines();
-            ClientQueueManager.Instance.OnClientLeavesWaitingZone(parent);
-            previousGoal = currentGoal;
-            SetGoal(toiletEntrance);
-            SetState(ClientState.MovingToGoal);
+            parent.StopDirectorWaitTimer();
+            StartOfDayPanel.Instance?.RemoveDocumentIcon(parent);
+            resumeGoal = ClientSpawner.Instance.directorReceptionZone.waitingWaypoint;
         }
+        OnToiletBreak = true;
+        StopAllActionCoroutines();
+        ClientQueueManager.Instance.OnClientLeavesWaitingZone(parent);
+        ClientQueueManager.Instance.ServiceFinishedForNumber(myQueueNumber);
+        SetGoal(entrance);
+        SetState(ClientState.MovingToGoal);
+    }
+
+    private void ResumeAfterToilet()
+    {
+        OnToiletBreak = false;
+        if (parent.isQueueJumper) GuardManager.Instance?.ReportViolator(gameObject);
+        if (ReferredDesk != 0 && zoneToReturnTo == null) { WaitInLobby(ReferredDesk); return; }
+        SetGoal(resumeGoal ?? ClientQueueManager.Instance.ChooseNewGoal(parent));
+        SetState(resumeState == ClientState.MovingToTerminal || resumeState == ClientState.GettingTicket
+            ? ClientState.MovingToTerminal : ClientState.MovingToGoal);
+        resumeGoal = null;
     }
 
     private IEnumerator HandleToiletVisitRoutine()
@@ -1320,14 +1368,8 @@ public class ClientStateMachine : MonoBehaviour
 
         ReleaseZoneReservation();
 
-        bool shouldReturnToPrevious = previousGoal != null && parent.mainGoal != ClientGoal.VisitToilet;
-        
-        if (shouldReturnToPrevious)
-        {
-            SetGoal(previousGoal);
-            previousGoal = null;
-            SetState(ClientState.MovingToGoal);
-        }
+        toiletReadyAt = Time.time + ToiletNeed.Cooldown(WeakBladder);
+        if (OnToiletBreak) ResumeAfterToilet();
         else
         {
             SetGoal(ClientSpawner.Instance.exitWaypoint);
@@ -1355,6 +1397,17 @@ public class ClientStateMachine : MonoBehaviour
     
     public void GetHelpFromIntern(Waypoint newGoal)
     {
+        if (OnToiletBreak) { ResumeAfterToilet(); return; }
+        if (!Registered)
+        {
+            if (myQueueNumber < 0) { ReturnToRegistration(); return; }
+            newGoal = ClientQueueManager.Instance.ChooseNewGoal(parent);
+            SetGoal(newGoal);
+            SetState(ClientState.MovingToGoal);
+            return;
+        }
+        if (ReferredDesk != 0) { WaitInLobby(ReferredDesk); return; }
+        if (PersonalVisit) newGoal = ClientSpawner.Instance.directorReceptionZone.waitingWaypoint;
         if (parent.helpedByInternSound != null) feedbackController.PlaySound(parent.helpedByInternSound);
         StopAllActionCoroutines();
         if (newGoal != null)

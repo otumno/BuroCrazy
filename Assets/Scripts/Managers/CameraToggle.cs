@@ -1,6 +1,5 @@
 // Файл: CameraToggle.cs
 
-using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using Utilities;
@@ -24,13 +23,18 @@ namespace Managers
         [SerializeField] private string _scrollAxis = "Mouse ScrollWheel";
         [SerializeField] private KeyCode _keyCode = KeyCode.Tab;
 
-        private readonly ActiveRecord<bool> _shouldMuffle = new();
+        [Tooltip("Расстояние за одно деление колеса в мировых единицах")]
+        [SerializeField, Min(.01f)] private float _scrollStep = 1f;
 
-        private int? _targetIndex;
-        private float? _targetY;
+        private readonly ActiveRecord<bool> _shouldMuffle = new();
+        private Vector3? _target;
+        private Vector3 _velocity;
+        private bool _scrolling;
+        private PlayerInputController _input;
 
         private void Awake()
         {
+            _input = FindFirstObjectByType<PlayerInputController>();
             _positions = _positions.OrderBy(t => t.position.y).ToArray();
             if (_positions.Length > 0)
                 _camera.transform.position = _positions[0].position;
@@ -40,68 +44,71 @@ namespace Managers
 
         private void Update()
         {
-            // Защита от null EventSystem
-            if (UnityEngine.EventSystems.EventSystem.current == null)
+            if (_camera == null || _positions.Length < 2) return;
+
+            if (_input != null && _input.IsCutscenePlaying)
             {
-                Debug.LogWarning("[CameraToggle] EventSystem не инициализирован, пропускаем проверку UI");
+                ClearMotion();
                 return;
             }
-            
-            var scrollInput = 0f;
-            var hasTabInput = false;
-            var deltaTime = Time.unscaledDeltaTime;
-            
-            // Защита: не блокируем ввод если уже на второй позиции (стандартный режим после туториала)
-            // Это позволяет переключать камеру даже когда курсор над UI (например в диалогах)
-            bool isPointerOverUI = UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject();
-            bool shouldAllowInput = !isPointerOverUI || _positions.Length == 0 ||
-                                   Vector3.SqrMagnitude(_camera.transform.position - _positions[0].position) > 0.1f;
-            
-            if (shouldAllowInput)
+
+            if (Input.GetKeyDown(_keyCode)) TogglePosition();
+
+            float scroll = Input.GetAxisRaw(_scrollAxis);
+            if (scroll != 0f && !PlayerInputController.IsPointerOverUI(Input.mousePosition))
+                Scroll(scroll);
+
+            if (_target.HasValue)
             {
-                scrollInput = Input.GetAxis(_scrollAxis);
-                hasTabInput = Input.GetKeyDown(_keyCode);
-            }
-            
-            // Отладка
-            if (scrollInput > 0.01f || scrollInput < -0.01f || hasTabInput)
-            {
-                // Debug.Log($"[CameraToggle] Ввод: scroll={scrollInput:F3}, tab={hasTabInput}, isOverUI={isPointerOverUI}");
-            }
-
-            // Tab - переключение по кругу
-            if (hasTabInput)
-                ToggleToNext();
-
-            // Скролл вниз → нижняя точка
-            if (scrollInput > 0.01f)
-                _targetIndex = _positions.Length - 1;
-            
-            // Скролл вверх → верхняя точка
-            if (scrollInput < -0.01f)
-                _targetIndex = 0;
-
-            // Плавное движение к цели
-            if (_targetIndex.HasValue && _positions.Length > _targetIndex.Value)
-            {
-                var targetPos = _positions[_targetIndex.Value].position;
-                var newPos = Vector3.MoveTowards(_camera.transform.position, targetPos, deltaTime * _transitionSpeed);
-                _camera.transform.position = newPos;
-
-                // Если достигли цели - сбрасываем
-                if (Vector3.SqrMagnitude(_camera.transform.position - targetPos) < 0.001f)
-                    _targetIndex = null;
+                var current = _camera.transform.position;
+                var next = Vector3.SmoothDamp(current, _target.Value, ref _velocity,
+                    .09f, _transitionSpeed, Time.unscaledDeltaTime);
+                if ((next - _target.Value).sqrMagnitude < .00001f)
+                    SnapTo(_target.Value);
+                else
+                    _camera.transform.position = next;
             }
 
             _shouldMuffle.Value = GetShouldMuffle();
+        }
+
+        private void Scroll(float delta)
+        {
+            // Накапливаем быстрые деления. При смене направления или после Tab начинаем с видимой позиции.
+            float y = _camera.transform.position.y;
+            if (_scrolling && _target.HasValue && (_target.Value.y - y) * delta > 0f)
+                y = _target.Value.y;
+            else
+                _velocity = Vector3.zero;
+
+            // У Mouse ScrollWheel в InputManager чувствительность 0.1 на одно деление.
+            float targetY = y + delta * 10f * _scrollStep;
+            var bottom = _positions[0].position;
+            var top = _positions[_positions.Length - 1].position;
+            _target = Vector3.Lerp(bottom, top, Mathf.InverseLerp(bottom.y, top.y, targetY));
+            _scrolling = true;
+        }
+
+        private void SnapTo(Vector3 point)
+        {
+            _camera.transform.position = point;
+            ClearMotion();
+        }
+
+        private void OnDisable() => ClearMotion();
+
+        private void ClearMotion()
+        {
+            _velocity = Vector3.zero;
+            _target = null;
+            _scrolling = false;
         }
 
         public void ResetToDefault()
         {
             if (_positions.Length > 0)
             {
-                _targetIndex = 0;
-                _camera.transform.position = _positions[0].position;
+                SnapTo(_positions[0].position);
             }
             // Сбрасываем orthographicSize на стандартное значение
             if (_camera != null && _defaultOrthographicSize > 0)
@@ -119,8 +126,7 @@ namespace Managers
         {
             if (_positions.Length > 0)
             {
-                _targetIndex = 0;
-                _camera.transform.position = _positions[0].position;
+                SnapTo(_positions[0].position);
                 _camera.orthographicSize = _defaultOrthographicSize > 0 ? _defaultOrthographicSize : _camera.orthographicSize;
                 Debug.Log($"[CameraToggle] SetToFirstPosition: позиция={_positions[0].position}, зум={_defaultOrthographicSize}");
             }
@@ -134,24 +140,23 @@ namespace Managers
         {
             if (_positions.Length > 1)
             {
-                _targetIndex = 1;
-                _camera.transform.position = _positions[1].position;
+                SnapTo(_positions[1].position);
                 _camera.orthographicSize = _defaultOrthographicSize > 0 ? _defaultOrthographicSize : _camera.orthographicSize;
                 Debug.Log($"[CameraToggle] SetToSecondPosition: позиция={_positions[1].position}, зум={_defaultOrthographicSize}");
             }
             else if (_positions.Length > 0)
             {
                 // Если есть только одна позиция, используем её
-                _targetIndex = 0;
-                _camera.transform.position = _positions[0].position;
+                SnapTo(_positions[0].position);
                 _camera.orthographicSize = _defaultOrthographicSize > 0 ? _defaultOrthographicSize : _camera.orthographicSize;
                 Debug.Log($"[CameraToggle] SetToSecondPosition: доступна только первая позиция={_positions[0].position}");
             }
         }
 
-        private void ToggleToNext()
+        // ChangeCameraButton в GameScene вызывает этот метод через UnityEvent.
+        public void TogglePosition()
         {
-            if (_positions.Length == 0) return;
+            if (!isActiveAndEnabled || _positions.Length < 2 || (_input != null && _input.IsCutscenePlaying)) return;
             
             var currentPos = _camera.transform.position;
             var currentY = currentPos.y;
@@ -171,7 +176,9 @@ namespace Managers
             
             int next = currentIndex + 1;
             if (next >= _positions.Length) next = 0;
-            _targetIndex = next;
+            _target = _positions[next].position;
+            _scrolling = false;
+            _velocity = Vector3.zero;
         }
 
         private bool GetShouldMuffle()

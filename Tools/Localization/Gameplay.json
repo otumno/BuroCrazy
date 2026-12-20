@@ -61,8 +61,8 @@
   },
   {
     "key": "staff.service.go_to_cashier",
-    "ru": "Готово! Пройдите в кассу.",
-    "en": "Done! Please go to the cashier."
+    "ru": "Готово! Ожидайте вызова в бухгалтерию.",
+    "en": "Done! Please wait for accounting to call you."
   },
   {
     "key": "staff.cashier.broken",
@@ -478,8 +478,8 @@
   },
   {
     "key": "staff.archive.record_cashier",
-    "ru": "Ваша выписка. Пройдите в кассу.",
-    "en": "Here is your record. Please go to the cashier."
+    "ru": "Ваша выписка. Дождитесь вызова в бухгалтерию.",
+    "en": "Here is your record. Please wait for accounting to call you."
   },
   {
     "key": "staff.archive.looking",
@@ -607,6 +607,21 @@
     "key": "activity.waiting_document",
     "ru": "Ждёт документ из архива",
     "en": "Waiting for an archive document"
+  },
+  {
+    "key": "activity.director_signature",
+    "ru": "Ждёт подписи директора",
+    "en": "Waiting for the director’s signature"
+  },
+  {
+    "key": "activity.director_audience",
+    "ru": "Ждёт приёма у директора",
+    "en": "Waiting to see the director"
+  },
+  {
+    "key": "place.director_reception",
+    "ru": "приёмная директора",
+    "en": "director’s reception"
   },
   {
     "key": "activity.waiting_staff",
@@ -1210,13 +1225,53 @@
   },
   {
     "key": "trait.toiletrush.name",
-    "ru": "Туалетная Тревога",
-    "en": "Toilet rush"
+    "ru": "Слабый мочевой пузырь",
+    "en": "Weak bladder"
   },
   {
     "key": "trait.toiletrush.description",
-    "ru": "Бежит в туалет быстрее",
-    "en": "Runs to the toilet faster"
+    "ru": "Чаще прерывает работу, чтобы сходить в туалет. Перерыв между посещениями — 30 секунд.",
+    "en": "Needs more frequent toilet breaks, at least 30 seconds apart."
+  },
+  {
+    "key": "director.mop.take",
+    "ru": "Швабра в руках. Нажмите на пятно или лужу.",
+    "en": "Mop equipped. Click a stain or puddle."
+  },
+  {
+    "key": "director.mop.return",
+    "ru": "Швабра на месте.",
+    "en": "Mop returned."
+  },
+  {
+    "key": "director.mop.busy",
+    "ru": "Здесь уже убирают.",
+    "en": "Someone is cleaning here."
+  },
+  {
+    "key": "activity.waiting_office",
+    "ru": "Ожидание в фойе до вызова в офис",
+    "en": "Waiting in the lobby for an office"
+  },
+  {
+    "key": "activity.waiting_payment",
+    "ru": "Ждёт оплаты в бухгалтерии",
+    "en": "Waiting to pay in accounting"
+  },
+  {
+    "key": "staff.reception.files",
+    "ru": "За документами в приёмную",
+    "en": "Fetching files from reception"
+  },
+  {
+    "key": "staff.outburst",
+    "ru": "С меня хватит!",
+    "en": "I've had enough!"
+  },
+  {
+    "key": "ledger.broken_plant",
+    "ru": "Замена разбитого горшка",
+    "en": "Replacing a broken plant pot"
   },
   {
     "key": "ui.staff.trait",

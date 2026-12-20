@@ -151,6 +151,7 @@ public class DirectorDocumentIcon : MonoBehaviour
         // --- ВАРИАНТ 2: ПОСЕТИТЕЛЬ (ЛИЧНЫЙ ПРИЕМ) ---
         else if (ownerClient.mainGoal == ClientGoal.DirectorAudience)
         {
+            ownerClient.StopDirectorWaitTimer();
             Debug.Log($"[Icon] Приглашаю посетителя {ownerClient.name}");
             // false = не уничтожать, а отправить к выходу (физический персонаж)
             StartDialogueAndCleanup(false);

@@ -12,7 +12,6 @@ public class ServiceAtRegistrationExecutor : ActionExecutor
     public override bool IsInterruptible => false; // Цикл контролирует себя сам
     private ClientPathfinding servingClient;
     private ServicePoint servingDesk;
-    private ArchiveRequest activeArchiveRequest;
     private float currentEfficiency = 1.0f;
     private OfficeObjectDurability currentDurabilityComponent;
     private bool _lastServiceSuccess;
@@ -248,10 +247,7 @@ public class ServiceAtRegistrationExecutor : ActionExecutor
             
             if (!CanServeAtWorkstation(client)) { FinishAction(false); yield break; }
             
-            if (client.mainGoal == ClientGoal.GetArchiveRecord)
-                yield return HandleArchiveRequest(registrar, client);
-            else
-                yield return HandleStandardRegistration(registrar, client);
+            yield return HandleStandardRegistration(registrar, client);
 
             // 6. ОТЧЕТ НА СТОЛ (Обязательная генерация макулатуры)
             if (_lastServiceSuccess && desk.documentStack != null) desk.documentStack.AddDocumentToStack();
@@ -277,8 +273,6 @@ public class ServiceAtRegistrationExecutor : ActionExecutor
             servingDesk.ClearClient(servingClient);
             servingClient.stateMachine?.CancelServiceCall(staff as IServiceProvider);
         }
-        if (activeArchiveRequest != null && !activeArchiveRequest.IsDelegated && !activeArchiveRequest.IsDelivered)
-            ArchiveRequestManager.Instance?.CancelRequest(activeArchiveRequest);
         if (staff != null) staff.CurrentSubStatus = "";
     }
 
@@ -303,215 +297,12 @@ public class ServiceAtRegistrationExecutor : ActionExecutor
         yield return WaitForClientService(client, waitTime);
         if (!CanServeAtWorkstation(client)) yield break;
 
-        Waypoint correctDestination = DetermineCorrectGoalForClient(client);
-        Waypoint actualDestination = correctDestination;
-
-        float baseSuccessChance = 0.7f;
-        float clientModifier = (client.babushkaFactor * 0.1f) - (client.suetunFactor * 0.2f);
-        float finalChance = Mathf.Clamp(baseSuccessChance + clientModifier + registrar.redirectionBonus, 0.3f, 0.95f);
-
-        bool isSuccess = true;
-        if (Random.value > finalChance)
-        {
-            isSuccess = false;
-            client.ApplyStressJump(0.05f);
-            registrar.thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("staff.registration.unsure"), 2f, Color.yellow);
-            List<Waypoint> possibleDestinations = new List<Waypoint>();
-            if (ClientSpawner.Instance != null) {
-                possibleDestinations.Add(ClientSpawner.GetQuietestZone(ClientSpawner.Instance.category1DeskZones)?.waitingWaypoint);
-                possibleDestinations.Add(ClientSpawner.GetQuietestZone(ClientSpawner.Instance.category2DeskZones)?.waitingWaypoint);
-                possibleDestinations.Add(ClientSpawner.GetQuietestZone(ClientSpawner.Instance.cashierZones)?.waitingWaypoint);
-            }
-            possibleDestinations.RemoveAll(item => item == null || item == correctDestination);
-            if (possibleDestinations.Count > 0) actualDestination = possibleDestinations[Random.Range(0, possibleDestinations.Count)];
-        }
-
-        if (actualDestination == null) yield break;
-
-        string destinationName = string.IsNullOrEmpty(actualDestination.friendlyName) ? actualDestination.name : actualDestination.friendlyName;
-        registrar.thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("staff.registration.direction", destinationName), 3f, Color.green);
+        registrar.thoughtBubble?.ShowPriorityMessage(client.stateMachine.Direction, 3f, Color.green);
         yield return WaitForClientService(client, 1.5f);
         if (!CanServeAtWorkstation(client)) yield break;
         client.ShowThoughtBubble(UI.GameText.Get("client.registration.thanks"), 2f);
-
-        if (client.stateMachine.MyQueueNumber != -1) ClientQueueManager.Instance?.RemoveClientFromQueue(client);
-        
-        client.stateMachine.SetGoal(actualDestination);
-        client.stateMachine.SetState(ClientState.MovingToGoal);
-        
-        // FIXED: Show feedback based on whether a mistake was made
-        _lastServiceSuccess = isSuccess; // FIXED: Store result instead of showing duplicate icon
-    }
-
-    private IEnumerator HandleArchiveRequest(ClerkController registrar, ClientPathfinding client)
-    {
-        client.ShowThoughtBubble(UI.GameText.Get("client.archive.request"), 2.5f);
-        yield return WaitForClientService(client, 2.5f);
-        if (!CanServeAtWorkstation(client)) yield break;
-
-        // FIXED: Проверяем, есть ли вообще архивариус на работе
-        bool hasArchivist = ClientSpawner.GetServiceProviderAtDesk(3) is DirectorAvatarController director && director.isActiveAndEnabled ||
-            HiringManager.Instance != null && HiringManager.Instance.AllStaff.Any(s => s != null && s.currentRole == StaffController.Role.Archivist && s.gameObject.activeInHierarchy && s.IsOnDuty());
-        if (!hasArchivist || ArchiveRequestManager.Instance == null)
-        {
-            registrar.thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("staff.archive.unavailable"), 3f, Color.red);
-            yield return WaitForClientService(client, 2f);
-            if (!CanServeAtWorkstation(client)) yield break;
-            client.ApplyStressJump(client.stressJump_Refusal * 1.5f);
-            if (client.stateMachine.MyQueueNumber != -1) ClientQueueManager.Instance?.RemoveClientFromQueue(client);
-            client.reasonForLeaving = ClientPathfinding.LeaveReason.Upset;
-            client.stateMachine.SetGoal(ClientSpawner.Instance?.exitWaypoint);
-            client.stateMachine.SetState(ClientState.LeavingUpset);
-            _lastServiceSuccess = false;
-            yield break;
-        }
-
-        // --- НОВАЯ ЛОГИКА ДЕЛЕГИРОВАНИЯ ---
-        bool hasCouriers = HiringManager.Instance != null && HiringManager.Instance.AllStaff.Any(s => s != null &&
-            (s.currentRole == StaffController.Role.Intern || s.currentRole == StaffController.Role.OfficeManager) &&
-            s.gameObject.activeInHierarchy && s.IsOnDuty() && s.activeActions.Exists(a => a is Action_DelegateArchiveFetch));
-        
-        // Шанс делегировать (пока 50%, если есть свободные руки. Позже можно привязать к softSkills)
-        bool willDelegate = hasCouriers && ClientQueueManager.Instance?.mainWaitingZone != null && (Random.value < 0.5f);
-
-        if (willDelegate)
-        {
-            registrar.thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("staff.archive.call_courier"), 3f, Color.cyan);
-            yield return WaitForClientService(client, 1.5f);
-            if (!CanServeAtWorkstation(client)) yield break;
-            
-            var queue = ClientQueueManager.Instance;
-            var waitingPoint = queue != null && queue.mainWaitingZone != null ? queue.ChooseNewGoal(client) : null;
-            if (waitingPoint != null && ArchiveRequestManager.Instance != null)
-            {
-                activeArchiveRequest = ArchiveRequestManager.Instance.CreateRequest(registrar, client, true);
-                if (activeArchiveRequest == null) yield break;
-                client.ShowThoughtBubble(UI.GameText.Get("client.archive.wait_in_hall"), 2.5f);
-                queue.ServiceFinishedForNumber(client.stateMachine.MyQueueNumber);
-                client.stateMachine.SetGoal(waitingPoint);
-                client.stateMachine.SetState(ClientState.MovingToGoal);
-                registrar.assignedWorkstation.ClearClient(client);
-                _lastServiceSuccess = true;
-                registrar.SetState(ClerkController.ClerkState.ReturningToWork);
-                yield break;
-            }
-        }
-        // --- КОНЕЦ ЛОГИКИ ДЕЛЕГИРОВАНИЯ ---
-
-        registrar.thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("staff.archive.requesting"), 3f, Color.yellow);
-        yield return WaitForClientService(client, 1.5f);
-        if (!CanServeAtWorkstation(client)) yield break;
-
-        if (ArchiveRequestManager.Instance == null) {
-            client.reasonForLeaving = ClientPathfinding.LeaveReason.Upset;
-            client.stateMachine.SetGoal(ClientSpawner.Instance?.exitWaypoint);
-            client.stateMachine.SetState(ClientState.LeavingUpset);
-            yield break;
-        }
-
-        var archivistDesk = ScenePointsRegistry.Instance?.GetServicePointByID(3);
-        if (archivistDesk == null || archivistDesk.clerkStandPoint == null)
-        {
-            client.reasonForLeaving = ClientPathfinding.LeaveReason.Upset;
-            client.stateMachine.SetGoal(ClientSpawner.Instance?.exitWaypoint);
-            client.stateMachine.SetState(ClientState.LeavingUpset);
-            registrar.SetState(ClerkController.ClerkState.ReturningToWork);
-            yield return registrar.MoveToTarget(registrar.assignedWorkstation.clerkStandPoint.position, ClerkController.ClerkState.Working.ToString());
-            yield break;
-        }
-
-        activeArchiveRequest = ArchiveRequestManager.Instance.CreateRequest(registrar, client, false);
-        if (activeArchiveRequest == null) yield break;
-        registrar.SetState(ClerkController.ClerkState.WaitingForArchive);
-        client.stateMachine.SetState(ClientState.WaitingForDocument);
-        yield return registrar.MoveToTarget(archivistDesk.clerkStandPoint.position, ClerkController.ClerkState.WaitingForArchive.ToString());
-        if (!CanServeAtWorkstation(client) || archivistDesk == null || archivistDesk.clerkStandPoint == null ||
-            Vector2.Distance(registrar.transform.position, archivistDesk.clerkStandPoint.position) > 1f)
-        {
-            Debug.LogWarning("[ArchiveTrace] Registrar could not reach archive desk; request cancelled.", registrar);
-            yield break;
-        }
-
-
-        float waitTimer = 0f;
-        float maxWaitTime = Gameplay.AIBalanceConfig.Instance != null ? Gameplay.AIBalanceConfig.Instance.archiveWaitTimeout : 60f;
-        bool requestFulfilled = false;
-        ArchiveRequest request = activeArchiveRequest;
-
-        int lastBubbleQuarter = 0;
-
-        while(waitTimer < maxWaitTime)
-        {
-            if (!CanServeAtWorkstation(client) || ArchiveRequestManager.Instance == null || request == null || request.IsCancelled) break;
-
-            if (request != null && request.IsFulfilled) { requestFulfilled = true; break; }
-
-
-            // --- Flavor thoughts ---
-            float progress = waitTimer / maxWaitTime;
-            int currentQuarter = Mathf.FloorToInt(progress * 4); // 0, 1, 2, 3
-            if (currentQuarter > lastBubbleQuarter)
-            {
-                lastBubbleQuarter = currentQuarter;
-                string[] waitingThoughts = { UI.GameText.Get("staff.archive.wait_where"), UI.GameText.Get("staff.archive.wait_eager"), UI.GameText.Get("staff.archive.wait_long"), UI.GameText.Get("staff.archive.wait_asleep") };
-                registrar.thoughtBubble?.ShowPriorityMessage(waitingThoughts[Random.Range(0, waitingThoughts.Length)], 2f, Color.yellow);
-            }
-            // -----------------------
-
-            waitTimer += Time.deltaTime;
-            yield return null;
-        }
-
-        if (requestFulfilled)
-        {
-            registrar.GetComponent<StackHolder>()?.ShowSingleDocumentSprite(); 
-            registrar.SetState(ClerkController.ClerkState.ReturningToWork); 
-            yield return registrar.MoveToTarget(registrar.assignedWorkstation.clerkStandPoint.position, ClerkController.ClerkState.Working.ToString());
-            registrar.GetComponent<StackHolder>()?.HideStack(); 
-
-            var cashierDestination = ClientSpawner.GetCashierZone()?.waitingWaypoint;
-            if (CanServeAtWorkstation(client) && IsAtWorkstation && cashierDestination != null &&
-                ArchiveRequestManager.Instance != null && client.stateMachine.GetCurrentState() == ClientState.WaitingForDocument)
-            {
-                client.billToPay += 150;
-                ArchiveRequestManager.Instance.CompleteDelivery(request);
-                ClientQueueManager.Instance?.RemoveClientFromQueue(client);
-                client.stateMachine.SetGoal(cashierDestination);
-                client.stateMachine.SetState(ClientState.MovingToGoal);
-                _lastServiceSuccess = true; // FIXED: Store success
-            }
-        }
-        else 
-        {
-            if (CanServeAtWorkstation(client))
-            {
-                registrar.thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("staff.archive.timeout"), 3f, Color.red);
-                yield return WaitForClientService(client, 1.0f);
-                if (!CanServeAtWorkstation(client)) yield break;
-                client.reasonForLeaving = ClientPathfinding.LeaveReason.Upset;
-                client.stateMachine.SetGoal(ClientSpawner.Instance?.exitWaypoint);
-                client.stateMachine.SetState(ClientState.LeavingUpset);
-                _lastServiceSuccess = false; // FIXED: Store failure
-            }
-            registrar.SetState(ClerkController.ClerkState.ReturningToWork);
-            yield return registrar.MoveToTarget(registrar.assignedWorkstation.clerkStandPoint.position, ClerkController.ClerkState.Working.ToString());
-        }
-    }
-
-    private Waypoint DetermineCorrectGoalForClient(ClientPathfinding client)
-    {
-        if (client == null || ClientSpawner.Instance == null) return ClientSpawner.Instance?.exitWaypoint;
-        if (client.billToPay > 0) return ClientSpawner.GetCashierZone()?.waitingWaypoint ?? ClientSpawner.Instance?.exitWaypoint;
-
-        switch (client.mainGoal)
-        {
-            case ClientGoal.PayTax: return ClientSpawner.GetCashierZone()?.waitingWaypoint;
-            case ClientGoal.GetCertificate1: return ClientSpawner.GetDesk1Zone()?.waitingWaypoint;
-            case ClientGoal.GetCertificate2: return ClientSpawner.GetDesk2Zone()?.waitingWaypoint;
-            case ClientGoal.DirectorApproval:
-            case ClientGoal.DirectorAudience: return ClientSpawner.Instance?.directorReceptionZone?.waitingWaypoint;
-            default: return ClientSpawner.Instance?.exitWaypoint;
-        }
+        client.stateMachine.CompleteRegistration();
+        _lastServiceSuccess = true;
     }
 
     private string GetClientGoalText(ClientGoal goal)

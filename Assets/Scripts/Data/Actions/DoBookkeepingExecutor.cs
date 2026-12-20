@@ -28,6 +28,7 @@ public class DoBookkeepingExecutor : ActionExecutor
         { FinishAction(false); yield break; }
         
         bookkeeper.IsDoingBooks = true;
+        ClientSpawner.AssignServiceProviderToDesk(bookkeeper, bookkeepingDesk);
         bookkeeper.SetState(ClerkController.ClerkState.Working);
         bookkeeper.thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("staff.accounts.taxes"), 4f, Color.gray);
         
@@ -43,7 +44,38 @@ public class DoBookkeepingExecutor : ActionExecutor
         while (bookkeeper.assignedWorkstation == bookkeepingDesk && actionData.AreConditionsMet(staff))
         {
             // Каждые 5 секунд обновляем/проверяем
-            yield return new WaitForSeconds(5f);
+            if (bookkeepingDesk.deskId == 4 && bookkeepingDesk.IsClientPhysicallyReady)
+            {
+                var client = bookkeepingDesk.CurrentClient;
+                if (client != null && client.billToPay > 0 && TryBeginClientService(client))
+                {
+                    int bill = client.billToPay;
+                    bookkeeper.thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("staff.cashier.payment_due", bill), 2f, Color.white);
+                    yield return WaitForClientService(client, 2f);
+                    if (!CanServeAtWorkstation(client) || !IsAtWorkstation || client.billToPay != bill ||
+                        PlayerWallet.Instance == null) { FinishAction(false); yield break; }
+
+                    client.billToPay = 0;
+                    PlayerWallet.Instance.AddMoney(bill, UI.GameText.Get("ledger.service_payment", client.name), IncomeType.Official);
+                    if (client.paymentSound != null) AudioSource.PlayClipAtPoint(client.paymentSound, transform.position);
+                    client.isLeavingSuccessfully = true;
+                    client.reasonForLeaving = ClientPathfinding.LeaveReason.Processed;
+                    client.stateMachine.SetGoal(ClientSpawner.Instance.exitWaypoint);
+                    client.stateMachine.SetState(ClientState.Leaving);
+                    FinishAction(true);
+                    yield break;
+                }
+            }
+            float nextLedgerCheck = Time.time + 5f;
+            while (Time.time < nextLedgerCheck && bookkeepingDesk != null &&
+                   !(bookkeepingDesk.deskId == 4 && bookkeepingDesk.IsClientPhysicallyReady))
+                yield return new WaitForSeconds(.25f);
+            if (bookkeepingDesk == null) break;
+            if (bookkeepingDesk.deskId == 4 && bookkeepingDesk.IsClientPhysicallyReady)
+            {
+                yield return null;
+                continue;
+            }
             
             if (bookkeeper.assignedWorkstation != bookkeepingDesk || !actionData.AreConditionsMet(staff)) break;
             // Маленький шанс найти "заначку"
@@ -61,6 +93,9 @@ public class DoBookkeepingExecutor : ActionExecutor
     {
         // Когда действие прерывается (например, пошел спать или принесли папку), 
         // ВЫКЛЮЧАЕМ бонус
+        var desk = bookkeeper?.assignedWorkstation;
+        if (desk != null && desk.deskId == 4 && desk.CurrentClient != null)
+            desk.CurrentClient.stateMachine?.CancelServiceCall(bookkeeper);
         if (bonusApplied && PlayerWallet.Instance != null)
         {
             PlayerWallet.Instance.SetBookkeeperBonus(this, 0f);

@@ -360,9 +360,13 @@ public class InternController : StaffController, IServiceProvider
         serviceCoroutine = null;
     }
 
+    private bool StillServing(ClientPathfinding client) =>
+        client != null && client.CanContinueService && coveredServicePoint != null &&
+        coveredServicePoint.CurrentClient == client && client.stateMachine.AssignedServicePoint == coveredServicePoint;
+
     private IEnumerator InternServiceRoutine(ClientPathfinding client)
     {
-        if (client == null || !client.CanContinueService || coveredServicePoint == null) yield break;
+        if (!StillServing(client) || coveredServicePoint == null) yield break;
 
         int deskId = coveredServicePoint.deskId;
 
@@ -379,33 +383,17 @@ public class InternController : StaffController, IServiceProvider
             thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("intern.try_help"), 2f, Color.yellow);
             yield return new WaitForSeconds(3f / efficiency);
 
-            if (client == null || !client.CanContinueService) yield break;
+            if (!StillServing(client)) yield break;
 
-            Waypoint destination = DetermineCorrectGoalForClient(client);
-
-            float errorChance = 0.4f * (1f - skills.pedantry);
-            if (Random.value < errorChance)
-                thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("intern.uncertain"), 3f, Color.red);
-            else
-                thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("intern.directions", destination != null ? CharacterActivityOverlay.PlaceName(destination) : UI.GameText.Get("place.exit")), 3f, Color.white);
-
-            if (client.stateMachine != null)
-            {
-                if (client.stateMachine.MyQueueNumber != -1)
-                    ClientQueueManager.Instance?.RemoveClientFromQueue(client);
-                if (destination != null)
-                {
-                    client.stateMachine.SetGoal(destination);
-                    client.stateMachine.SetState(ClientState.MovingToGoal);
-                }
-            }
+            thoughtBubble?.ShowPriorityMessage(client.stateMachine.Direction, 3f, Color.white);
+            client.stateMachine.CompleteRegistration();
         }
         else if (deskId == -1)
         {
             thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("intern.payment"), 2f, Color.yellow);
             yield return new WaitForSeconds(3f / efficiency);
 
-            if (client == null || !client.CanContinueService || PlayerWallet.Instance == null) yield break;
+            if (!StillServing(client) || PlayerWallet.Instance == null) yield break;
             if (client.billToPay == 0 && client.mainGoal == ClientGoal.PayTax) client.billToPay = Random.Range(20, 121);
             if (client.billToPay > 0)
             {
@@ -428,7 +416,7 @@ public class InternController : StaffController, IServiceProvider
             thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("intern.review"), 2f, Color.yellow);
             yield return new WaitForSeconds(1.5f / efficiency);
 
-            if (client == null || !client.CanContinueService) yield break;
+            if (!StillServing(client)) yield break;
 
             if (client.docHolder == null)
             {
@@ -436,31 +424,40 @@ public class InternController : StaffController, IServiceProvider
                 yield break;
             }
 
-            DocumentType requiredDoc = (deskId == 1) ? DocumentType.Form1 : DocumentType.Form2;
+            if (!client.stateMachine.CertificateVisit)
+            {
+                client.stateMachine.FinishConsultation();
+                yield break;
+            }
+            DocumentType requiredDoc = client.stateMachine.RequiredForm;
 
             if (client.docHolder.GetCurrentDocumentType() != requiredDoc)
             {
                 thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("intern.wrong_form"), 3f, Color.red);
                 yield return new WaitForSeconds(2f);
-                client.stateMachine?.GoGetFormAndReturn();
+                if (StillServing(client)) client.stateMachine.GoGetFormAndReturn();
             }
             else
             {
+                if (client.stateMachine.NeedsFiles)
+                {
+                    yield return FetchReceptionFiles(client, coveredServicePoint);
+                    if (client == null || client.stateMachine.NeedsFiles) yield break;
+                }
                 float processingTime = Random.Range(5f, 8f) / efficiency;
                 yield return new WaitForSeconds(processingTime);
 
-                if (client == null || !client.CanContinueService) yield break;
+                if (!StillServing(client)) yield break;
                 if (client.stampSound != null) AudioSource.PlayClipAtPoint(client.stampSound, transform.position);
                 yield return new WaitForSeconds(1f);
-                if (client == null || !client.CanContinueService || client.docHolder == null) yield break;
+                if (!StillServing(client) || client.docHolder == null) yield break;
 
-                DocumentType newDocType = (deskId == 1) ? DocumentType.Certificate1 : DocumentType.Certificate2;
+                DocumentType newDocType = client.stateMachine.Certificate;
                 client.docHolder.SetDocument(newDocType);
-                client.billToPay += (deskId == 1) ? 100 : 250;
+                client.billToPay += client.stateMachine.CertificateFee;
 
                 thoughtBubble?.ShowPriorityMessage(UI.GameText.Get("staff.action.done"), 3f, Color.green);
-                client.stateMachine?.SetGoal(ClientSpawner.GetCashierZone()?.waitingWaypoint);
-                client.stateMachine?.SetState(ClientState.MovingToGoal);
+                client.stateMachine.RequestPayment();
 
                 coveredServicePoint.documentStack?.AddDocumentToStack();
             }
@@ -469,19 +466,5 @@ public class InternController : StaffController, IServiceProvider
         if (durability != null) durability.Degrade(Random.Range(3f, 6f));
     }
 
-    private Waypoint DetermineCorrectGoalForClient(ClientPathfinding client)
-    {
-        if (client.billToPay > 0) return ClientSpawner.GetCashierZone()?.waitingWaypoint;
-        switch (client.mainGoal)
-        {
-            case ClientGoal.PayTax: return ClientSpawner.GetCashierZone()?.waitingWaypoint;
-            case ClientGoal.GetCertificate1: return ClientSpawner.GetDesk1Zone()?.waitingWaypoint;
-            case ClientGoal.GetCertificate2: return ClientSpawner.GetDesk2Zone()?.waitingWaypoint;
-            case ClientGoal.DirectorApproval:
-            case ClientGoal.DirectorAudience: return ClientSpawner.Instance?.directorReceptionZone?.waitingWaypoint;
-            case ClientGoal.VisitToilet: return ClientSpawner.GetToiletZone()?.waitingWaypoint;
-            default: return ClientQueueManager.Instance.ChooseNewGoal(client);
-        }
-    }
     #endregion
 }

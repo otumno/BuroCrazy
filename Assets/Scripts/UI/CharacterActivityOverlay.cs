@@ -15,6 +15,8 @@ public sealed class CharacterActivityOverlay : MonoBehaviour
     private AgentMover mover;
     private float nextRefresh;
     private float worldScale = .01f;
+    private static readonly System.Collections.Generic.List<Rect> receptionLabels = new();
+    private static int layoutFrame = -1;
     public string DisplayedText => label != null ? label.text : "";
 
     public static void Ensure(GameObject actor)
@@ -67,7 +69,8 @@ public sealed class CharacterActivityOverlay : MonoBehaviour
     {
         if (root == null) return;
         // The body can flip or rotate during a fall; the status must remain upright and readable.
-        root.position = (headAnchor != null ? headAnchor.position : transform.position + Vector3.up * .7f) + offset;
+        var above = (headAnchor != null ? headAnchor.position : transform.position + Vector3.up * .7f) + offset;
+        root.position = IsInReception() ? ReceptionPosition(above) : above;
         root.rotation = Quaternion.identity;
         var scale = transform.lossyScale;
         root.localScale = new Vector3(ScaleFactor(scale.x), ScaleFactor(scale.y), ScaleFactor(scale.z));
@@ -83,6 +86,52 @@ public sealed class CharacterActivityOverlay : MonoBehaviour
     }
 
     private float ScaleFactor(float parentScale) => worldScale / (Mathf.Abs(parentScale) > .001f ? parentScale : 1f);
+
+    private bool IsInReception()
+    {
+        var zone = client != null ? client.stateMachine?.GetTargetZone() : null;
+        return zone != null && zone == ClientSpawner.Instance?.directorReceptionZone;
+    }
+
+    private Vector3 ReceptionPosition(Vector3 above)
+    {
+        var camera = Camera.main;
+        if (camera == null || !camera.orthographic) return above;
+        var actor = transform.position;
+        var view = camera.WorldToViewportPoint(actor);
+        if (view.x < 0 || view.x > 1 || view.y < 0 || view.y > 1) return above;
+
+        // Верхние места находятся под HUD, а расстояние между соседями меньше ширины подписи.
+        // Считаем занятые прямоугольники заново при движении камеры, без поиска всех клиентов.
+        if (layoutFrame != Time.frameCount)
+        {
+            layoutFrame = Time.frameCount;
+            receptionLabels.Clear();
+        }
+        var size = root.rect.size * worldScale;
+        var min = camera.ViewportToWorldPoint(new Vector3(.02f, .13f, view.z));
+        var max = camera.ViewportToWorldPoint(new Vector3(.98f, .86f, view.z));
+        float x = Mathf.Clamp(above.x, min.x + size.x / 2, max.x - size.x / 2);
+        for (int row = 0; row <= receptionLabels.Count; row++)
+        {
+            float shift = row * (size.y + .05f);
+            if (TryPlace(above.y + shift) || TryPlace(actor.y - .55f - size.y - shift)) return above;
+        }
+        above.y = Mathf.Clamp(above.y, min.y, max.y - size.y);
+        return above;
+
+        bool TryPlace(float y)
+        {
+            if (y < min.y || y + size.y > max.y) return false;
+            var candidate = new Rect(x - size.x / 2, y, size.x, size.y);
+            foreach (var other in receptionLabels)
+                if (candidate.Overlaps(other)) return false;
+            receptionLabels.Add(candidate);
+            above.x = x;
+            above.y = y;
+            return true;
+        }
+    }
 
     public string BuildText()
     {
@@ -102,6 +151,11 @@ public sealed class CharacterActivityOverlay : MonoBehaviour
     {
         var sm = client.stateMachine;
         if (sm == null) return UI.GameText.Get("activity.spawning");
+        if (IsInReception() && sm.GetCurrentState() == ClientState.InsideLimitedZone)
+        {
+            if (client.mainGoal == ClientGoal.DirectorApproval) return UI.GameText.Get("activity.director_signature");
+            if (client.mainGoal == ClientGoal.DirectorAudience) return UI.GameText.Get("activity.director_audience");
+        }
         string ticket = sm.MyQueueNumber >= 0 ? UI.GameText.Get("activity.ticket", sm.MyQueueNumber) : "";
         var desk = sm.AssignedServicePoint;
         string place = desk != null ? DeskName(desk) : PlaceName(sm.GetCurrentGoal());
@@ -112,7 +166,10 @@ public sealed class CharacterActivityOverlay : MonoBehaviour
             case ClientState.GettingTicket: return UI.GameText.Get("activity.getting_ticket");
             case ClientState.MovingToSeat: return UI.GameText.Get("activity.going_wait") + ticket;
             case ClientState.AtWaitingArea:
-            case ClientState.SittingInWaitingArea: return UI.GameText.Get("activity.waiting_call") + ticket;
+            case ClientState.SittingInWaitingArea:
+                if (sm.ReferredDesk == 4) return UI.GameText.Get("activity.waiting_payment");
+                if (sm.ReferredDesk == ClientStateMachine.AnyOffice) return UI.GameText.Get("activity.waiting_office");
+                return UI.GameText.Get("activity.waiting_call") + ticket;
             case ClientState.AtLimitedZoneEntrance: return UI.GameText.Get("activity.waiting_entry") + place + ticket;
             case ClientState.WaitingForDocument: return UI.GameText.Get("activity.waiting_document") + ticket;
             case ClientState.InsideLimitedZone:
@@ -192,6 +249,9 @@ public sealed class CharacterActivityOverlay : MonoBehaviour
     public static string PlaceName(Waypoint point)
     {
         if (point == null) return UI.GameText.Get("place.destination");
+        var reception = ClientSpawner.Instance?.directorReceptionZone;
+        if (reception != null && (point == reception.waitingWaypoint || reception.insideWaypoints.Contains(point)))
+            return UI.GameText.Get("place.director_reception");
         var registry = ScenePointsRegistry.Instance;
         if (registry != null)
         {

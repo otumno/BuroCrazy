@@ -24,7 +24,7 @@ public class GoToToiletExecutor : ActionExecutor
             if (toiletPoint == null) { FinishAction(false); yield break; }
             
             // ИСПРАВЛЕНИЕ: Сбрасываем нужду!
-            staff.bladder = 0f; 
+            staff.CompleteToiletBreak();
         }
         else { FinishAction(false); yield break; }
 

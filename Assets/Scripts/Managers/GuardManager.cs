@@ -29,7 +29,8 @@ namespace Managers
         {
             if (currentViolator != null && !violators.Contains(currentViolator)) violators.Add(currentViolator);
             violators.RemoveAll(v => v == null || !v.activeInHierarchy ||
-                v.GetComponent<ClientPathfinding>()?.stateMachine?.GetCurrentState() != ClientState.Enraged);
+                !(v.GetComponent<ClientPathfinding>()?.stateMachine is ClientStateMachine state) ||
+                (!state.IsCuttingIn && state.GetCurrentState() != ClientState.Enraged));
             currentViolator = violators.Count > 0 ? violators[0] : null;
             return currentViolator;
         }
@@ -37,11 +38,15 @@ namespace Managers
         public bool PacifyViolator(GameObject violator)
         {
             var client = violator != null ? violator.GetComponent<ClientPathfinding>() : null;
-            if (client == null || client.stateMachine == null || client.stateMachine.GetCurrentState() != ClientState.Enraged) return false;
-            client.ForceLeave(ClientPathfinding.LeaveReason.CalmedDown);
+            if (client == null || client.stateMachine == null) return false;
+            if (client.stateMachine.GetCurrentState() == ClientState.Enraged)
+                client.ForceLeave(ClientPathfinding.LeaveReason.CalmedDown);
+            else if (client.stateMachine.IsCuttingIn)
+                client.stateMachine.RejoinOfficeQueue();
+            else return false;
             violators.Remove(violator);
             if (currentViolator == violator) currentViolator = null;
-            Debug.Log($"[GuardTrace] Посетитель {client.name} выдворен");
+            Debug.Log($"[GuardTrace] Посетитель {client.name} успокоен");
             return true;
         }
 
