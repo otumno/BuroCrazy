@@ -1407,8 +1407,8 @@
   },
   {
     "key": "order.tactics",
-    "ru": "Тактика…",
-    "en": "Tactics…"
+    "ru": "Обязанности и рабочее место…",
+    "en": "Duties and workstation…"
   },
   {
     "key": "order.break",
@@ -2219,9 +2219,200 @@
   },
   {
     "key": "tactics.count",
-    "ru": "Тактические действия ({0}/{1})",
-    "en": "Tactical actions ({0}/{1})",
+    "ru": "Обязанности     •     Свободно мест: {0} из {1}",
+    "en": "Duties     •     Slots available: {0} of {1}",
     "smart": true
+  },
+  {
+    "key": "tactics.basic",
+    "ru": "Обязанности     •     0 мест до следующего ранга",
+    "en": "Duties     •     0 slots until the next rank"
+  },
+  {
+    "key": "tactics.empty",
+    "ru": "Для этой должности нет обязанностей на выбор",
+    "en": "No duties to choose for this role"
+  },
+  {
+    "key": "tactics.always",
+    "ru": "Всегда",
+    "en": "Always on"
+  },
+  {
+    "key": "tactics.full",
+    "ru": "Нет мест",
+    "en": "No slots left"
+  },
+  {
+    "key": "tactics.order",
+    "ru": "Приказать",
+    "en": "Order now"
+  },
+  {
+    "key": "tactics.rank",
+    "ru": "С ранга {0}",
+    "en": "Rank {0} required",
+    "smart": true
+  },
+  {
+    "key": "tactics.help.Action_HandleSituation",
+    "ru": "Помогает посетителю, который не знает, куда идти.",
+    "en": "Helps visitors who have lost their way."
+  },
+  {
+    "key": "tactics.help.Action_DelegateArchiveFetch",
+    "ru": "Доставляет посетителю выписку по просьбе регистратора.",
+    "en": "Brings a visitor an extract on the registrar’s request."
+  },
+  {
+    "key": "tactics.help.Action_DeliverDocuments",
+    "ru": "Собирает готовые бумаги со столов и относит в архив.",
+    "en": "Collects finished papers and takes them to the archive."
+  },
+  {
+    "key": "tactics.help.Action_CoverRegistrar",
+    "ru": "Временно обслуживает очередь вместо регистратора.",
+    "en": "Fills in for an absent registrar."
+  },
+  {
+    "key": "tactics.help.Action_CoverClerk",
+    "ru": "Работает за столом отсутствующего клерка.",
+    "en": "Covers an absent clerk’s desk."
+  },
+  {
+    "key": "tactics.help.Action_CoverCashier",
+    "ru": "Подменяет кассира, когда тот отходит от кассы.",
+    "en": "Takes over when the cashier steps away."
+  },
+  {
+    "key": "tactics.help.Action_ArchiveDocument",
+    "ru": "Разбирает поступившие бумаги и подшивает их в архив.",
+    "en": "Files incoming papers in the archive."
+  },
+  {
+    "key": "tactics.help.Action_RetrieveDocument",
+    "ru": "Ищет запрошенную выписку в архиве.",
+    "en": "Looks up an extract when a request comes in."
+  },
+  {
+    "key": "tactics.help.Action_SystematizeArchive",
+    "ru": "Наводит порядок в шкафах, когда нет срочной работы.",
+    "en": "Tidies the cabinets between requests."
+  },
+  {
+    "key": "tactics.help.Action_CorrectDocument",
+    "ru": "Может исправить ошибку при архивировании бумаги.",
+    "en": "May correct a mistake while filing a document."
+  },
+  {
+    "key": "tactics.help.Action_ServiceAtCashier",
+    "ru": "Принимает оплату у посетителей кассы.",
+    "en": "Takes payments at the cashier’s window."
+  },
+  {
+    "key": "tactics.help.Action_DoBookkeeping",
+    "ru": "Ведёт бухгалтерию за рабочим столом.",
+    "en": "Works on the accounts at the desk."
+  },
+  {
+    "key": "tactics.help.Action_ProcessDocCat1",
+    "ru": "Обрабатывает бумаги за столом первой категории.",
+    "en": "Handles papers at a category 1 desk."
+  },
+  {
+    "key": "tactics.help.Action_CheckDocument",
+    "ru": "Проверяет документы на ошибки при обработке.",
+    "en": "Checks papers for errors while processing them."
+  },
+  {
+    "key": "tactics.help.Action_TakeStackToArchive",
+    "ru": "Уносит от трёх бумаг в архив, когда у стола нет клиентов.",
+    "en": "Takes three or more papers to the archive between clients."
+  },
+  {
+    "key": "tactics.help.Action_ProcessDocCat2",
+    "ru": "Обрабатывает бумаги за столом второй категории.",
+    "en": "Handles papers at a category 2 desk."
+  },
+  {
+    "key": "tactics.help.Action_Guard_CalmDownViolator_NEW",
+    "ru": "Вмешивается, когда посетитель нарушает порядок.",
+    "en": "Intervenes when a visitor causes a disturbance."
+  },
+  {
+    "key": "tactics.help.Action_Guard_CatchThief_NEW",
+    "ru": "Задерживает посетителя, который не оплатил счёт.",
+    "en": "Stops a visitor who tries to leave without paying."
+  },
+  {
+    "key": "tactics.help.Action_WriteReport",
+    "ru": "После происшествия составляет отчёт за столом охраны.",
+    "en": "Writes up incidents at the guard desk."
+  },
+  {
+    "key": "tactics.help.Action_CleanDirt",
+    "ru": "Очищает грязные участки пола.",
+    "en": "Scrubs dirt off the floor."
+  },
+  {
+    "key": "tactics.help.Action_CleanPuddle",
+    "ru": "Вытирает лужи, чтобы никто не поскользнулся.",
+    "en": "Mops up puddles to prevent slips."
+  },
+  {
+    "key": "tactics.help.Action_CleanTrash",
+    "ru": "Собирает разбросанный по полу мусор.",
+    "en": "Picks up litter from the floor."
+  },
+  {
+    "key": "tactics.help.Action_EmptyTrashCan",
+    "ru": "Опустошает урны и относит мешки к контейнеру.",
+    "en": "Empties bins and carries bags to the dumpster."
+  },
+  {
+    "key": "tactics.help.Action_FindValuables",
+    "ru": "Может найти деньги при сборе мусора.",
+    "en": "May find money while collecting litter."
+  },
+  {
+    "key": "tactics.help.Action_ServiceAtRegistration",
+    "ru": "Вызывает посетителей из очереди и принимает обращения.",
+    "en": "Calls visitors from the queue and handles requests."
+  },
+  {
+    "key": "tactics.help.Action_ProcessProjectDocument",
+    "ru": "Оформляет поступившие на стол документы по приказам.",
+    "en": "Processes order paperwork delivered to the desk."
+  },
+  {
+    "key": "tactics.help.Action_ClientOrientedService",
+    "ru": "Беседует с посетителем, чтобы тот дольше ждал.",
+    "en": "Chats with a visitor to extend their patience."
+  },
+  {
+    "key": "tactics.help.Action_PrioritizeConsultation",
+    "ru": "Сначала вызывает тех, кому нужна устная справка.",
+    "en": "Calls visitors with verbal enquiries first."
+  },
+  {
+    "key": "tactics.help.Action_PrioritizeDirectorDoc",
+    "ru": "Сначала вызывает тех, кому нужна подпись директора.",
+    "en": "Calls visitors needing the director’s signature first."
+  },
+  {
+    "key": "tactics.help.Action_PrioritizePayTax",
+    "ru": "Сначала вызывает тех, кто пришёл оплатить счёт.",
+    "en": "Calls visitors who need to pay a bill first."
+  },
+  {
+    "key": "tactics.help.Action_AccountantMoneyGen",
+    "ru": "Может найти дополнительные деньги для теневой кассы.",
+    "en": "May find extra money for the shadow fund."
+  },
+  {
+    "key": "tactics.help.Action_AccountantCoverSchemes",
+    "ru": "Может снизить уровень коррупции в отчётности.",
+    "en": "May reduce recorded corruption."
   },
   {
     "key": "tactics.unassigned",

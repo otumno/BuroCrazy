@@ -6,7 +6,7 @@ public class CorrectDocumentAction : StaffAction
 {
     public CorrectDocumentAction()
     {
-        category = ActionCategory.System;
+        category = ActionCategory.Tactic;
     }
 
     // Это действие теперь является "навыком", оно не может быть выбрано напрямую.

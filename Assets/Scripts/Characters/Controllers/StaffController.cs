@@ -887,7 +887,10 @@ public class StaffController : MonoBehaviour
             if (action != null && !actions.Contains(action)) actions.Add(action);
         }
         if (activeActions != null) foreach (var action in activeActions) Include(action);
-        if (systemActionDatabase?.allActions != null) foreach (var action in systemActionDatabase.allActions) Include(action);
+        // The global catalogue also contains selectable tactics for lookup by name.
+        if (systemActionDatabase?.allActions != null)
+            foreach (var action in systemActionDatabase.allActions)
+                if (action != null && action.category == ActionCategory.System) Include(action);
         if (currentRank?.unlockedActions != null)
             foreach (var action in currentRank.unlockedActions)
                 if (action != null && action.category == ActionCategory.System) Include(action);

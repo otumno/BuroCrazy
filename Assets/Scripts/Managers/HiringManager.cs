@@ -420,7 +420,8 @@ namespace Managers
             staff.experiencePoints = data.experience;
             staff.salaryPerPeriod = data.salary;
             staff.permanentTrait = data.trait;
-            staff.activeActions = FindActionsByName(data.activeActionNames);
+            staff.activeActions = StaffDuties.Select(staff.currentRank, rankDatabase,
+                data.activeActionNames == null ? null : FindActionsByName(data.activeActionNames));
 
             RoleData roleData = GetRoleData(data.role);
             if (roleData != null) staff.InitializeFromData(roleData);
@@ -549,21 +550,8 @@ namespace Managers
             staffController.currentRole = candidate.Role; // ВАЖНО!
             staffController.permanentTrait = candidate.Trait; // Передаём трейт
             
-            staffController.activeActions = new List<StaffAction>();
+            staffController.activeActions = StaffDuties.Select(candidate.Rank, rankDatabase, null);
 
-            // ---> ИСПРАВЛЕНИЕ: ВЫДАЕМ СТАРТОВЫЕ ДЕЙСТВИЯ ИЗ РАНГА <---
-            if (candidate.Rank != null && candidate.Rank.unlockedActions != null)
-            {
-                foreach (var action in candidate.Rank.unlockedActions)
-                {
-                    if (action != null && action.category == ActionCategory.Tactic)
-                    {
-                        staffController.activeActions.Add(action);
-                    }
-                }
-            }
-            // ---------------------------------------------------------
-            
             if (roleData != null) staffController.InitializeFromData(roleData);
             
             staffController.employmentType = employmentType;
@@ -908,14 +896,8 @@ namespace Managers
             visuals?.PlayLevelUpEffect();
             staff.promotionAvailableNotificationPlayed = false;
 
-            if (newRankData.unlockedActions != null)
-            {
-                foreach (var action in newRankData.unlockedActions)
-                {
-                    if (action != null && action.category == ActionCategory.Tactic && !staff.activeActions.Contains(action))
-                        staff.activeActions.Add(action);
-                }
-            }
+            staff.activeActions = StaffDuties.Select(newRankData, rankDatabase,
+                staff.currentRole == newRankData.associatedRole ? staff.activeActions : null);
 
             if (staff.currentRole != newRankData.associatedRole)
             {
@@ -988,7 +970,9 @@ namespace Managers
             replacement.currentRole = newRole;
             EnsureRoleNotification(replacement);
             if (replacement is ClerkController clerk) clerk.clerkRole = GetClerkRoleFromStaffRole(newRole);
-            if (newActions != null) replacement.activeActions = new List<StaffAction>(newActions);
+            if (replacement.currentRank == null || replacement.currentRank.associatedRole != newRole)
+                replacement.currentRank = rankDatabase.FirstOrDefault(r => r != null && r.associatedRole == newRole && r.rankLevel == 0);
+            replacement.activeActions = StaffDuties.Select(replacement.currentRank, rankDatabase, newActions);
             replacement.InitializeFromData(GetRoleData(newRole));
             RestoreAttendance(replacement, attendance, attendanceDay);
             if (onDuty) replacement.ResumeAfterRoleChange(sequence);

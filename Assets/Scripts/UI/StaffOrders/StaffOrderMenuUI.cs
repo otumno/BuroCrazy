@@ -9,7 +9,7 @@ namespace UI.StaffOrders
 {
     /// <summary>
     /// Контекстное меню приказов по ПКМ на сотруднике.
-    /// В шапке — портрет, имя и роль; ниже — приказы для его роли и пункт «Тактика…» со старым окном тактики.
+    /// В шапке — портрет, имя и роль, ниже — приказы и настройка обязанностей.
     /// Пока меню открыто, игра на паузе.
     /// </summary>
     public class StaffOrderMenuUI : MonoBehaviour
@@ -37,8 +37,16 @@ namespace UI.StaffOrders
         private readonly List<StaffOrderMenuItemUI> _items = new List<StaffOrderMenuItemUI>();
         private StaffController _staff;
         private int _openedFrame;
+        private int _closedFrame = -1;
+        private MainUIManager _pauseOwner;
+        private float _preferredWidth;
+        private Vector2 _screenPosition;
 
         public bool IsOpen { get; private set; }
+        public bool BlocksWorldInput => IsOpen || Time.frameCount == _closedFrame;
+
+        private static bool CanInteract(StaffController staff) =>
+            staff != null && staff.isActiveAndEnabled && staff.IsOnDuty();
 
         private void OnEnable() => UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged += RefreshName;
 
@@ -49,6 +57,7 @@ namespace UI.StaffOrders
 
         private void Awake()
         {
+            if (panel != null) _preferredWidth = panel.rect.width;
             if (backgroundButton != null) backgroundButton.onClick.AddListener(Close);
             if (tacticsPopup == null) tacticsPopup = FindFirstObjectByType<ActionConfigPopupUI>(FindObjectsInactive.Include);
         }
@@ -58,7 +67,7 @@ namespace UI.StaffOrders
             if (!IsOpen) return;
 
             // Сотрудник ушёл домой или удалён, пока меню было открыто.
-            if (_staff == null || !_staff.gameObject.activeInHierarchy)
+            if (!CanInteract(_staff))
             {
                 Close();
                 return;
@@ -76,34 +85,41 @@ namespace UI.StaffOrders
 
         public void Open(StaffController staff, Vector2 screenPosition)
         {
-            if (staff == null || !staff.IsOnDuty() || !staff.gameObject.activeInHierarchy) return;
+            if (!CanInteract(staff)) return;
             if (catalog == null)
             {
                 Debug.LogError("[StaffOrderMenuUI] Не назначен каталог приказов (StaffOrderCatalog).");
                 return;
             }
 
-            if (IsOpen) Close();
-
             _staff = staff;
             _openedFrame = Time.frameCount;
-            gameObject.SetActive(true);
-            IsOpen = true;
-            MainUIManager.Instance?.PushPause();
+            transform.SetAsLastSibling();
+            if (!IsOpen)
+            {
+                gameObject.SetActive(true);
+                if (!isActiveAndEnabled) return;
+                IsOpen = true;
+                _pauseOwner = MainUIManager.Instance;
+                _pauseOwner?.PushPause();
+            }
 
             FillHeader();
             RebuildItems();
+            _screenPosition = screenPosition;
             PlaceAt(screenPosition);
+        }
+
+        private void OnRectTransformDimensionsChange()
+        {
+            if (IsOpen) PlaceAt(_screenPosition);
         }
 
         public void Close()
         {
             if (!IsOpen) return;
 
-            IsOpen = false;
-            _staff = null;
             gameObject.SetActive(false);
-            MainUIManager.Instance?.PopPause();
         }
 
         private void OnDisable()
@@ -111,8 +127,10 @@ namespace UI.StaffOrders
             UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged -= RefreshName;
             if (!IsOpen) return;
             IsOpen = false;
+            _closedFrame = Time.frameCount;
             _staff = null;
-            MainUIManager.Instance?.PopPause();
+            if (_pauseOwner != null) _pauseOwner.PopPause();
+            _pauseOwner = null;
         }
 
         private void FillHeader()
@@ -130,7 +148,10 @@ namespace UI.StaffOrders
         {
             foreach (var item in _items)
             {
-                if (item != null) Destroy(item.gameObject);
+                if (item == null) continue;
+                // Destroy отложен до конца кадра, а высота меню нужна уже при открытии.
+                item.gameObject.SetActive(false);
+                Destroy(item.gameObject);
             }
             _items.Clear();
 
@@ -145,21 +166,22 @@ namespace UI.StaffOrders
 
             if (tacticsPopup != null)
             {
-                AddItem(null, "order.tactics", true, OpenTactics);
+                AddItem(null, "order.tactics", true, OpenTactics).ShowAsSettings();
             }
         }
 
-        private void AddItem(string label, string key, bool isInteractable, System.Action onClick)
+        private StaffOrderMenuItemUI AddItem(string label, string key, bool isInteractable, System.Action onClick)
         {
             var item = Instantiate(itemPrefab, itemsContainer);
             item.Setup(label, isInteractable, onClick, key);
             _items.Add(item);
+            return item;
         }
 
         private void GiveOrder(StaffOrderDefinition definition)
         {
             var staff = _staff;
-            if (staff == null || !staff.isActiveAndEnabled || !staff.IsOnDuty() ||
+            if (!CanInteract(staff) ||
                 !definition.IsAvailableFor(staff) || !definition.Action.CanBeOrdered(staff))
             {
                 Close();
@@ -180,9 +202,7 @@ namespace UI.StaffOrders
 
         private void OpenTactics()
         {
-            var staff = _staff;
-
-            tacticsPopup.OpenForStaff(staff);
+            if (CanInteract(_staff) && tacticsPopup != null) tacticsPopup.OpenForStaff(_staff);
             Close();
         }
 
@@ -201,11 +221,15 @@ namespace UI.StaffOrders
             }
 
             // Размер панели зависит от числа пунктов, поэтому сначала пересчитываем раскладку, потом прижимаем к краям.
-            LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
             Rect bounds = parent.rect;
+            const float margin = 8f;
+            if (bounds.width <= 2 * margin || bounds.height <= 2 * margin) return;
+            panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
+                Mathf.Min(_preferredWidth, bounds.width - 2 * margin));
+            LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
             Vector2 size = panel.rect.size;
-            localPoint.x = Mathf.Clamp(localPoint.x, bounds.xMin, bounds.xMax - size.x);
-            localPoint.y = Mathf.Clamp(localPoint.y, bounds.yMin + size.y, bounds.yMax);
+            localPoint.x = Mathf.Clamp(localPoint.x, bounds.xMin + margin, bounds.xMax - size.x - margin);
+            localPoint.y = Mathf.Clamp(localPoint.y, bounds.yMin + size.y + margin, bounds.yMax - margin);
 
             panel.localPosition = localPoint;
         }

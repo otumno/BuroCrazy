@@ -83,9 +83,7 @@ public class OfficeManagerController : StaffController
             else
             {
                 // ... (код ресурсов, который мы писали ранее) ...
-                 StaffAction bestSystemAction = null;
-                var allActions = new List<StaffAction>(activeActions);
-                if (systemActionDatabase != null) allActions.AddRange(systemActionDatabase.allActions);
+                var allActions = GetAutonomousActions();
                 
                 var deliveryAction = allActions.FirstOrDefault(a => a is DeliverDocumentsAction && a.AreConditionsMet(this));
                 var replenishAction = allActions.FirstOrDefault(a => a != null && a.actionType == ActionType.ReplenishResource);

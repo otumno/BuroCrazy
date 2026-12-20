@@ -160,8 +160,14 @@ public static class ImmediateHiringCheck
                 var visuals = worker.GetComponent<Characters.CharacterVisuals>();
                 Require(visuals.GetBodyRenderer()?.sprite != null && visuals.GetPortraitSprite() != null &&
                     visuals.GetAttachPoint(Characters.CharacterVisuals.AttachPointType.Hand) != null, "Missing staff presentation: " + role);
-                Require(candidate.Rank.unlockedActions.Where(a => a != null).All(a => worker.GetAutonomousActions().Contains(a)),
-                    "Missing rank action on hire: " + role);
+                var autonomous = worker.GetAutonomousActions();
+                var rank = candidate.Rank;
+                Require(rank.unlockedActions.Where(a => a != null &&
+                        (a.category == ActionCategory.System || StaffDuties.IsRequired(role, a))).All(autonomous.Contains),
+                    "Missing required action on hire: " + role);
+                Require(worker.activeActions.Count(a => !StaffDuties.IsRequired(role, a)) <= rank.maxActions &&
+                        autonomous.Where(a => a.category == ActionCategory.Tactic).All(worker.activeActions.Contains),
+                    "Tactics exceed capacity or bypass the selection: " + role);
                 if (worker is ClerkController)
                     Require(worker.assignedWorkstation != null && AssignmentManager.CanAssignTo(worker, worker.assignedWorkstation),
                         "No suitable desk on hire: " + role);

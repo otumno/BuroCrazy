@@ -101,6 +101,13 @@ public class MainMenuActions : MonoBehaviour
             return;
         }
         
+#if UNITY_EDITOR
+        if (BuroDebug.PlayModePreferences.SkipCharacterCreation)
+        {
+            MainUIManager.Instance.OnNewGameClicked(slotIndex);
+            return;
+        }
+#endif
         isDirectorCreationActive = true;
         selectedSlotIndex = slotIndex;
         StartCoroutine(NewGameDirectorCreationFlow());

@@ -52,7 +52,7 @@ public class CleanTrashExecutor : ActionExecutor
         // --- ПРОЦЕСС УБОРКИ ---
         worker.SetState(ServiceWorkerController.WorkerState.Cleaning);
         
-        bool canFindValuables = staff.activeActions.Any(a => a != null && a.actionType == ActionType.FindValuablesInTrash);
+        bool canFindValuables = staff.activeActions.Any(a => a is FindValuablesAction);
         float chance = 0.1f + (worker.skills.paperworkMastery * 0.4f);
         int moneyFound = 0;
 

@@ -37,9 +37,7 @@ public class ArchiveDocumentExecutor : ActionExecutor
         RegisterCleanup(() => { if (stackHolder != null) stackHolder.HideStack(); });
         stackHolder?.ShowSingleDocumentSprite();
 
-        // System skills belong to the rank. Only configurable tactics are copied into activeActions at hire.
-        bool canCorrectDocuments = archivist.activeActions.Any(a => a is CorrectDocumentAction) ||
-            (archivist.currentRank != null && archivist.currentRank.unlockedActions.Exists(a => a is CorrectDocumentAction));
+        bool canCorrectDocuments = archivist.activeActions.Any(a => a is CorrectDocumentAction);
         if (canCorrectDocuments && DocumentQualityManager.Instance != null && DocumentQualityManager.Instance.GetCurrentAverageErrorRate() > 0)
         {
             float correctionChance = 0.1f + (archivist.skills.pedantry * 0.4f);

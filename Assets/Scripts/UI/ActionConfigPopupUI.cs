@@ -9,26 +9,22 @@ public class ActionConfigPopupUI : MonoBehaviour
 {
     [Header("Ссылки на UI")]
     [SerializeField] private TextMeshProUGUI currentRoleText;
-    // [SerializeField] private TMP_Dropdown shiftDropdown; // УДАЛЕНО
-    // [SerializeField] private TextMeshProUGUI shiftDurationText; // УДАЛЕНО
-    [SerializeField] private Transform availableActionsContent;
     [SerializeField] private Transform activeActionsContent;
+    [SerializeField] private ScrollRect actionsScroll;
+    [SerializeField] private StaffDutyRow rowTemplate;
+    [SerializeField] private GameObject workstationLabel;
     [SerializeField] private Button saveButton;
     [SerializeField] private Button cancelButton;
     [SerializeField] private TMP_Dropdown workstationDropdown;
     [SerializeField] private TextMeshProUGUI activeActionsHeaderText;
-    [SerializeField] private ActionDropZone availableActionsDropZone;
-    [SerializeField] private ActionDropZone activeActionsDropZone;
+    [SerializeField] private StaffSchedulePanelUI schedulePanel;
 
-    [Header("Префабы")]
-    [SerializeField] private GameObject actionIconPrefab;
-    
-    // --- ИСПРАВЛЕНИЕ: Ссылка на новую панель расписания (для обновления) ---
-    [Header("Связи")]
-    [SerializeField] private StaffSchedulePanelUI schedulePanel; 
-    // ----------------------------------------------------------------------
-
+    private readonly List<StaffDutyRow> rows = new();
     private StaffController currentStaff;
+    private List<RankData> Ranks => HiringManager.Instance != null
+        ? HiringManager.Instance.rankDatabase : ExperienceManager.Instance?.rankDatabase;
+    private int Capacity => currentStaff.currentRank != null ? currentStaff.currentRank.maxActions : 0;
+    private int Free => Capacity - tempActiveActions.Count(a => !StaffDuties.IsRequired(currentStaff.currentRole, a));
     private readonly List<ServicePoint> workstationOptions = new();
     private MainUIManager pauseOwner;
     private List<StaffAction> tempActiveActions = new List<StaffAction>();
@@ -37,10 +33,6 @@ public class ActionConfigPopupUI : MonoBehaviour
     {
         saveButton.onClick.AddListener(OnSave);
         cancelButton.onClick.AddListener(OnCancel);
-        // shiftDropdown.onValueChanged... // УДАЛЕНО
-        
-        if (availableActionsDropZone != null) { availableActionsDropZone.popupController = this; availableActionsDropZone.type = ActionDropZone.ZoneType.Available; }
-        if (activeActionsDropZone != null) { activeActionsDropZone.popupController = this; activeActionsDropZone.type = ActionDropZone.ZoneType.Active; }
     }
 
     public void OpenForStaff(StaffController staff)
@@ -52,16 +44,18 @@ public class ActionConfigPopupUI : MonoBehaviour
             pauseOwner.PushPause();
         }
         currentStaff = staff;
-        tempActiveActions = new List<StaffAction>(staff.activeActions ?? new List<StaffAction>());
+        tempActiveActions = StaffDuties.Select(staff.currentRank, Ranks, staff.activeActions);
         gameObject.SetActive(true);
 
-        if (currentRoleText != null) currentRoleText.text = UI.StaffRoleNames.GetDisplayName(staff.currentRole);
-        
-        PopulateWorkstationDropdown(currentStaff.assignedWorkstation);
         PopulateActionLists();
+        RefreshHeader();
+        PopulateWorkstationDropdown(staff.assignedWorkstation);
     }
 
-    // Методы PopulateShiftDropdown и UpdateShiftInfoText УДАЛЕНЫ, так как UI элементы удалены
+    private void RefreshHeader()
+    {
+        currentRoleText.text = currentStaff.characterName + "  /  " + UI.StaffRoleNames.GetDisplayName(currentStaff.currentRole);
+    }
 
     private void OnEnable() => UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged += RefreshLocale;
 
@@ -79,7 +73,8 @@ public class ActionConfigPopupUI : MonoBehaviour
     private void RefreshLocale(UnityEngine.Localization.Locale locale)
     {
         if (currentStaff == null) return;
-        if (currentRoleText != null) currentRoleText.text = UI.StaffRoleNames.GetDisplayName(currentStaff.currentRole);
+        RefreshHeader();
+        foreach (var row in rows) row.RefreshLabels();
         PopulateWorkstationDropdown(SelectedWorkstation);
         UpdateUIState();
     }
@@ -87,7 +82,7 @@ public class ActionConfigPopupUI : MonoBehaviour
     private void OnSave()
     {
         if (currentStaff == null) { OnCancel(); return; }
-        currentStaff.activeActions = new List<StaffAction>(tempActiveActions);
+        currentStaff.activeActions = StaffDuties.Select(currentStaff.currentRank, Ranks, tempActiveActions);
         var assignments = AssignmentManager.Instance;
         if (workstationDropdown != null && workstationDropdown.gameObject.activeSelf && assignments != null &&
             currentStaff.assignedWorkstation != SelectedWorkstation)
@@ -102,57 +97,53 @@ public class ActionConfigPopupUI : MonoBehaviour
 
     private void PopulateActionLists()
     {
-        foreach (Transform child in availableActionsContent) Destroy(child.gameObject);
-        foreach (Transform child in activeActionsContent) Destroy(child.gameObject);
-
-        if (currentStaff == null || ExperienceManager.Instance == null) return;
-
-        var role = currentStaff.currentRole;
-        int level = currentStaff.currentRank != null ? currentStaff.currentRank.rankLevel : -1;
-
-        var possibleActions = ExperienceManager.Instance.rankDatabase
-            .Where(r => r.associatedRole == role && r.rankLevel <= level)
-            .SelectMany(r => r.unlockedActions)
-            .Where(a => a.category == ActionCategory.Tactic)
-            .Distinct()
-            .ToList();
-
-        tempActiveActions.RemoveAll(a => !possibleActions.Contains(a));
-
-        foreach (var action in possibleActions)
+        foreach (var row in rows)
         {
-            Transform parent = tempActiveActions.Contains(action) ? activeActionsContent : availableActionsContent;
-            var icon = Instantiate(actionIconPrefab, parent).GetComponent<ActionIconUI>();
-            
-            // Показываем кнопку принуждения только для активных действий (нижняя панель)
-            bool showForceButton = (parent == activeActionsContent);
-            System.Action<StaffAction> forceCallback = showForceButton ? OnForceActionClicked : null;
-            
-            icon.Setup(action, showForceButton, forceCallback);
+            row.gameObject.SetActive(false);
+            Destroy(row.gameObject);
+        }
+        rows.Clear();
+        var rank = currentStaff.currentRank;
+        foreach (var option in StaffDuties.Options(rank, Ranks)
+                     .OrderBy(o => o.level > rank.rankLevel)
+                     .ThenByDescending(o => StaffDuties.IsRequired(currentStaff.currentRole, o.action)))
+        {
+            var row = Instantiate(rowTemplate, activeActionsContent);
+            row.Bind(currentStaff, option.action, option.level, ChangeSelection, OnForceActionClicked);
+            row.gameObject.SetActive(true);
+            rows.Add(row);
         }
         UpdateUIState();
+        actionsScroll.StopMovement();
+        // The scrollbar can keep the previous staff member's offset until the new rows have a height.
+        LayoutRebuilder.ForceRebuildLayoutImmediate(actionsScroll.content);
+        actionsScroll.verticalNormalizedPosition = 1f;
     }
 
     private void UpdateUIState()
     {
-        int max = currentStaff.currentRank != null ? currentStaff.currentRank.maxActions : 0;
-        if (activeActionsHeaderText != null) activeActionsHeaderText.text = UI.GameText.Get("tactics.count", tempActiveActions.Count, max);
+        int free = Free;
+        activeActionsHeaderText.text = rows.Count == 0 ? UI.GameText.Get("tactics.empty")
+            : Capacity == 0 ? UI.GameText.Get("tactics.basic")
+            : UI.GameText.Get("tactics.count", free, Capacity);
+        foreach (var row in rows) row.Refresh(tempActiveActions.Contains(row.Action), free > 0);
     }
 
-    public bool CanAddAction()
+    private void ChangeSelection(StaffAction action, bool enabled)
     {
-        int max = currentStaff.currentRank != null ? currentStaff.currentRank.maxActions : 0;
-        return tempActiveActions.Count < max;
+        if (StaffDuties.IsRequired(currentStaff.currentRole, action)) return;
+        if (!enabled) tempActiveActions.Remove(action);
+        else if (CanAddAction() && !tempActiveActions.Contains(action)) tempActiveActions.Add(action);
+        UpdateUIState();
     }
+
+    public bool CanAddAction() => currentStaff != null && Free > 0;
 
     public void OnActionDropped(StaffAction action, ActionDropZone.ZoneType zone)
     {
-        if (zone == ActionDropZone.ZoneType.Active && !tempActiveActions.Contains(action) && CanAddAction())
-            tempActiveActions.Add(action);
-        else if (zone == ActionDropZone.ZoneType.Available && tempActiveActions.Contains(action))
-            tempActiveActions.Remove(action);
-        
-        PopulateActionLists();
+        if (currentStaff != null && StaffDuties.Options(currentStaff.currentRank, Ranks)
+            .Any(o => o.action == action && o.level <= currentStaff.currentRank.rankLevel))
+            ChangeSelection(action, zone == ActionDropZone.ZoneType.Active);
     }
 
     public void OnCancel()
@@ -165,7 +156,8 @@ public class ActionConfigPopupUI : MonoBehaviour
     /// </summary>
     private void OnForceActionClicked(StaffAction action)
     {
-        if (DirectorAvatarController.Instance != null && currentStaff != null)
+        if (DirectorAvatarController.Instance != null && currentStaff != null && currentStaff.IsOnDuty() &&
+            tempActiveActions.Contains(action) && action.CanBeOrdered(currentStaff))
         {
             DirectorAvatarController.Instance.GiveOrder(currentStaff, action);
         }
@@ -181,6 +173,7 @@ public class ActionConfigPopupUI : MonoBehaviour
         if (registry != null)
             workstationOptions.AddRange(registry.allServicePoints.Where(p => p == currentStaff.assignedWorkstation && p != null || AssignmentManager.CanAssignTo(currentStaff, p)));
         workstationDropdown.gameObject.SetActive(workstationOptions.Count > 0);
+        workstationLabel.SetActive(workstationOptions.Count > 0);
         var options = new List<string> { UI.GameText.Get("tactics.unassigned") };
         foreach (var point in workstationOptions)
         {

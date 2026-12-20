@@ -63,7 +63,7 @@ public class BookkeepingButtonController : MonoBehaviour
         {
             if (staff == null) continue;
 
-            bool staffHasAction = staff.activeActions.Any(action => action.actionType == ActionType.DoBookkeeping);
+            bool staffHasAction = staff.activeActions.Any(action => action is DoBookkeepingAction);
             if (withLog)
             {
                 var actionNames = staff.activeActions.Select(a => a.actionType.ToString());

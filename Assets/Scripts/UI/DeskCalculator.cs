@@ -30,7 +30,7 @@ public class DeskCalculator : DeskInteractiveItem
         // Проверяем, есть ли у нас хоть один Бухгалтер
         // Логика взята из BookkeepingButtonController
         bool hasBookkeeper = HiringManager.Instance.AllStaff.Any(s =>
-            s.activeActions.Any(a => a.actionType == ActionType.DoBookkeeping)
+            s.activeActions.Any(a => a is DoBookkeepingAction)
         );
 
         isInteractable = hasBookkeeper;

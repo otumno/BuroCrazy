@@ -297,6 +297,10 @@ namespace Managers
 
         public void SaveNewGame(int slotIndex, SaveData initialData)
         {
+#if UNITY_EDITOR
+            if (BuroDebug.PlayModePreferences.SkipTutorial)
+                BuroDebug.PlayModePreferences.SkipFirstDayTutorial(initialData);
+#endif
             isNewGame = false;
             currentSlotIndex = slotIndex;
             WriteSaveDataToFile(slotIndex, initialData);

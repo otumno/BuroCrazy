@@ -17,7 +17,7 @@ MonoBehaviour:
   experienceRequired: 4000
   promotionCost: 500
   salaryMultiplier: 1.7
-  maxActions: 3
+  maxActions: 2
   workPeriodsCount: 5
   associatedRole: 7
   unlockedActions:

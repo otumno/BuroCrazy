@@ -423,6 +423,12 @@ namespace Managers
             // isTransitioning снимаем заранее: катсцена может открыть стол (ShowDirectorDesk), а во время перехода он не открывается.
             isTransitioning = false;
             var triggerManager = CinematicTriggerManager.Instance;
+#if UNITY_EDITOR
+            if (BuroDebug.PlayModePreferences.SkipTutorial &&
+                triggerManager?.GetTrigger("Tutorial_Day1")?.hasCompleted == true &&
+                ProgressionManager.Instance != null && ProgressionManager.Instance.GetCapturedRegionsCount() > 0)
+                TimelineController.Instance?.Show();
+#endif
             if (triggerManager != null && (TimeManager.Instance == null || !TimeManager.Instance.HasRestoredProgress)
                 && triggerManager.TriggerDayStart(CalendarManager.Instance.CurrentDay))
             {

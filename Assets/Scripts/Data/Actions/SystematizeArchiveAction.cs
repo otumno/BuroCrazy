@@ -6,7 +6,7 @@ public class SystematizeArchiveAction : StaffAction
 {
     public SystematizeArchiveAction()
     {
-        category = ActionCategory.System;
+        category = ActionCategory.Tactic;
     }
     
     public override bool AreConditionsMet(StaffController staff)

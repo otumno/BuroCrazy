@@ -157,6 +157,15 @@ namespace Utilities
             tutorialCoroutine = null;
             soundCoroutine = null;
             sheetAnimationCoroutine = null;
+#if UNITY_EDITOR
+            if (BuroDebug.PlayModePreferences.SkipTutorial)
+            {
+                canvasGroup.alpha = 0;
+                canvasGroup.blocksRaycasts = false;
+                currentConfig = null;
+                yield break;
+            }
+#endif
         
             currentConfig = FindFirstObjectByType<TutorialScreenConfig>();
             // Debug.Log($"[TutorialMascot] currentConfig = {(currentConfig != null ? "НАЙДЕН" : "NULL")}");

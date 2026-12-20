@@ -84,6 +84,13 @@ public class PlayerInputController : MonoBehaviour
             return;
         }
         
+        // Update меню может отработать первым и уже скрыть подложку в кадре закрытия.
+        if (staffOrderMenu != null && staffOrderMenu.BlocksWorldInput)
+        {
+            _isHoldingMouse = false;
+            return;
+        }
+
         // --- ПРОБЕЛ (ПАУЗА) ---
         if (Input.GetKeyDown(KeyCode.Space))
         {

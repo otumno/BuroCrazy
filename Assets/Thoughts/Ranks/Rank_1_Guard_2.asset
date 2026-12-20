@@ -17,12 +17,13 @@ MonoBehaviour:
   experienceRequired: 2000
   promotionCost: 400
   salaryMultiplier: 1.5
-  maxActions: 2
+  maxActions: 1
   workPeriodsCount: 4
   associatedRole: 5
   unlockedActions:
   - {fileID: 11400000, guid: dbc0878d1dbb735448fe640cc2aca6d8, type: 2}
   - {fileID: 11400000, guid: 87e9e5a1b96493946a38295aac0288f8, type: 2}
   - {fileID: 11400000, guid: 1426bd41c8aeda743b18fe9589637f49, type: 2}
+  - {fileID: 11400000, guid: 688d2ce32818d7f4286506acdd7c2b38, type: 2}
   possiblePromotions:
   - {fileID: 11400000, guid: aebc011ac958fa34cb5213eca0a203f9, type: 2}

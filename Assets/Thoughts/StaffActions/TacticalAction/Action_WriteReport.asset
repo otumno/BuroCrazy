@@ -17,7 +17,7 @@ MonoBehaviour:
   localizedNameKey: action.write_report
   description: 
   category: 0
-  priority: 0
+  priority: 15
   baseSuccessChance: 0.8
   minSuccessChance: 0.3
   maxSuccessChance: 0.95

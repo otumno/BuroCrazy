@@ -1171,7 +1171,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 316646882271238
-    m_Localized: "Tactics\u2026"
+    m_Localized: "Duties and workstation\u2026"
     m_Metadata:
       m_Items: []
   - m_Id: 316646882271239
@@ -1841,7 +1841,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 367147585888256
-    m_Localized: Tactical actions ({0}/{1})
+    m_Localized: "Duties     \u2022     Slots available: {0} of {1}"
     m_Metadata:
       m_Items:
       - rid: 1506924130828025945
@@ -3952,6 +3952,159 @@ MonoBehaviour:
     m_Localized: Geretn
     m_Metadata:
       m_Items: []
+  - m_Id: 9288424178573312
+    m_Localized: "Duties     \u2022     0 slots until the next rank"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904960
+    m_Localized: No duties to choose for this role
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904961
+    m_Localized: Always on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904962
+    m_Localized: No slots left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904963
+    m_Localized: Order now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904964
+    m_Localized: Rank {0} required
+    m_Metadata:
+      m_Items:
+      - rid: 1506924130828025945
+  - m_Id: 9288424228904965
+    m_Localized: Helps visitors who have lost their way.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904966
+    m_Localized: "Brings a visitor an extract on the registrar\u2019s request."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904967
+    m_Localized: Collects finished papers and takes them to the archive.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904968
+    m_Localized: Fills in for an absent registrar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904969
+    m_Localized: "Covers an absent clerk\u2019s desk."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904970
+    m_Localized: Takes over when the cashier steps away.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904971
+    m_Localized: Files incoming papers in the archive.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904972
+    m_Localized: Looks up an extract when a request comes in.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904973
+    m_Localized: Tidies the cabinets between requests.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904974
+    m_Localized: May correct a mistake while filing a document.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904975
+    m_Localized: "Takes payments at the cashier\u2019s window."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904976
+    m_Localized: Works on the accounts at the desk.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904977
+    m_Localized: Handles papers at a category 1 desk.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904978
+    m_Localized: Checks papers for errors while processing them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904979
+    m_Localized: Takes three or more papers to the archive between clients.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904980
+    m_Localized: Handles papers at a category 2 desk.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904981
+    m_Localized: Intervenes when a visitor causes a disturbance.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904982
+    m_Localized: Stops a visitor who tries to leave without paying.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904983
+    m_Localized: Writes up incidents at the guard desk.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904984
+    m_Localized: Scrubs dirt off the floor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904985
+    m_Localized: Mops up puddles to prevent slips.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904986
+    m_Localized: Picks up litter from the floor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904987
+    m_Localized: Empties bins and carries bags to the dumpster.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904988
+    m_Localized: May find money while collecting litter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904989
+    m_Localized: Calls visitors from the queue and handles requests.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904990
+    m_Localized: Processes order paperwork delivered to the desk.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904991
+    m_Localized: Chats with a visitor to extend their patience.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904992
+    m_Localized: Calls visitors with verbal enquiries first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904993
+    m_Localized: "Calls visitors needing the director\u2019s signature first."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904994
+    m_Localized: Calls visitors who need to pay a bill first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904995
+    m_Localized: May find extra money for the shadow fund.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904996
+    m_Localized: May reduce recorded corruption.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -4027,3 +4180,4 @@ MonoBehaviour:
         - id: 367147623637108
         - id: 367147623637109
         - id: 367147623637110
+        - id: 9288424228904964

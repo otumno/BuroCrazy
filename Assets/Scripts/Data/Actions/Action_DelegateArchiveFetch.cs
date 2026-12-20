@@ -6,7 +6,7 @@ public class Action_DelegateArchiveFetch : StaffAction
 {
     public Action_DelegateArchiveFetch()
     {
-        category = ActionCategory.System;
+        category = ActionCategory.Tactic;
         priority = 40; // Очень высокий приоритет для стажеров
     }
 

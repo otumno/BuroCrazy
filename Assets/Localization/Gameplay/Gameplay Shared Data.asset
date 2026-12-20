@@ -3823,6 +3823,158 @@ MonoBehaviour:
     m_Key: staff_name.patronymic.female.40
     m_Metadata:
       m_Items: []
+  - m_Id: 9288424178573312
+    m_Key: tactics.basic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904960
+    m_Key: tactics.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904961
+    m_Key: tactics.always
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904962
+    m_Key: tactics.full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904963
+    m_Key: tactics.order
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904964
+    m_Key: tactics.rank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904965
+    m_Key: tactics.help.Action_HandleSituation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904966
+    m_Key: tactics.help.Action_DelegateArchiveFetch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904967
+    m_Key: tactics.help.Action_DeliverDocuments
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904968
+    m_Key: tactics.help.Action_CoverRegistrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904969
+    m_Key: tactics.help.Action_CoverClerk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904970
+    m_Key: tactics.help.Action_CoverCashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904971
+    m_Key: tactics.help.Action_ArchiveDocument
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904972
+    m_Key: tactics.help.Action_RetrieveDocument
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904973
+    m_Key: tactics.help.Action_SystematizeArchive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904974
+    m_Key: tactics.help.Action_CorrectDocument
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904975
+    m_Key: tactics.help.Action_ServiceAtCashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904976
+    m_Key: tactics.help.Action_DoBookkeeping
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904977
+    m_Key: tactics.help.Action_ProcessDocCat1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904978
+    m_Key: tactics.help.Action_CheckDocument
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904979
+    m_Key: tactics.help.Action_TakeStackToArchive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904980
+    m_Key: tactics.help.Action_ProcessDocCat2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904981
+    m_Key: tactics.help.Action_Guard_CalmDownViolator_NEW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904982
+    m_Key: tactics.help.Action_Guard_CatchThief_NEW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904983
+    m_Key: tactics.help.Action_WriteReport
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904984
+    m_Key: tactics.help.Action_CleanDirt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904985
+    m_Key: tactics.help.Action_CleanPuddle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904986
+    m_Key: tactics.help.Action_CleanTrash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904987
+    m_Key: tactics.help.Action_EmptyTrashCan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904988
+    m_Key: tactics.help.Action_FindValuables
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904989
+    m_Key: tactics.help.Action_ServiceAtRegistration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904990
+    m_Key: tactics.help.Action_ProcessProjectDocument
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904991
+    m_Key: tactics.help.Action_ClientOrientedService
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904992
+    m_Key: tactics.help.Action_PrioritizeConsultation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904993
+    m_Key: tactics.help.Action_PrioritizeDirectorDoc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904994
+    m_Key: tactics.help.Action_PrioritizePayTax
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904995
+    m_Key: tactics.help.Action_AccountantMoneyGen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9288424228904996
+    m_Key: tactics.help.Action_AccountantCoverSchemes
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

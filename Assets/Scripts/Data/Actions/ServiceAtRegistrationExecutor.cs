@@ -17,6 +17,14 @@ public class ServiceAtRegistrationExecutor : ActionExecutor
     private OfficeObjectDurability currentDurabilityComponent;
     private bool _lastServiceSuccess;
 
+    private static bool HasPriority(ClerkController registrar, ClientGoal goal) => goal switch
+    {
+        ClientGoal.AskAndLeave => registrar.activeActions.Exists(a => a is PrioritizeConsultationAction),
+        ClientGoal.DirectorApproval => registrar.activeActions.Exists(a => a is PrioritizeDirectorDocAction),
+        ClientGoal.PayTax => registrar.activeActions.Exists(a => a is PrioritizePayTaxAction),
+        _ => false
+    };
+
     protected override IEnumerator ActionRoutine()
     {
         yield return ReturnToWorkstation();
@@ -50,7 +58,9 @@ public class ServiceAtRegistrationExecutor : ActionExecutor
             {
                 var nextInQueue = ClientQueueManager.Instance.queue
                     .Where(c => ClientQueueManager.Instance.CanCallForRegistration(c.Key, c.Value))
-                    .OrderBy(kvp => kvp.Value)
+                    // This executor can serve several tickets without returning to the AI action picker.
+                    .OrderByDescending(entry => HasPriority(registrar, entry.Key.mainGoal))
+                    .ThenBy(entry => entry.Value)
                     .FirstOrDefault();
 
                 client = nextInQueue.Key;
@@ -359,7 +369,7 @@ public class ServiceAtRegistrationExecutor : ActionExecutor
         // --- НОВАЯ ЛОГИКА ДЕЛЕГИРОВАНИЯ ---
         bool hasCouriers = HiringManager.Instance != null && HiringManager.Instance.AllStaff.Any(s => s != null &&
             (s.currentRole == StaffController.Role.Intern || s.currentRole == StaffController.Role.OfficeManager) &&
-            s.gameObject.activeInHierarchy && s.IsOnDuty());
+            s.gameObject.activeInHierarchy && s.IsOnDuty() && s.activeActions.Exists(a => a is Action_DelegateArchiveFetch));
         
         // Шанс делегировать (пока 50%, если есть свободные руки. Позже можно привязать к softSkills)
         bool willDelegate = hasCouriers && ClientQueueManager.Instance?.mainWaitingZone != null && (Random.value < 0.5f);

@@ -21,6 +21,13 @@ public class MainMenuDialogueTrigger : MonoBehaviour
 
     private void Awake()
     {
+#if UNITY_EDITOR
+        if (PlayModePreferences.SkipTutorial)
+        {
+            _hasSeen = true;
+            return;
+        }
+#endif
         _hasSeen = PlayerPrefs.HasKey(saveKey) && !alwaysShowIntro;
 
         if (!_hasSeen && helpSystemObject != null)

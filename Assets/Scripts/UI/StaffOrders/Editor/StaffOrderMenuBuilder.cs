@@ -22,10 +22,10 @@ namespace UI.StaffOrders.Editor
         private const string ActionsFolder = "Assets/Thoughts/StaffActions";
         private const string LogTag = "[StaffOrderMenuBuilder]";
 
-        private const float PanelWidth = 280f;
-        private const float ItemHeight = 30f;
-        private const float HeaderHeight = 56f;
-        private const float PortraitWidth = 44f;
+        private const float PanelWidth = 360f;
+        private const float ItemHeight = 40f;
+        private const float HeaderHeight = 72f;
+        private const float PortraitWidth = 60f;
 
         private static readonly Color PanelColor = new Color(0.16f, 0.14f, 0.12f, 0.96f);
         private static readonly Color HeaderColor = new Color(0.27f, 0.22f, 0.17f, 1f);
@@ -33,7 +33,7 @@ namespace UI.StaffOrders.Editor
         private static readonly Color ItemHighlightColor = new Color(0.42f, 0.33f, 0.22f, 1f);
         private static readonly Color ItemPressedColor = new Color(0.14f, 0.12f, 0.10f, 1f);
         private static readonly Color TextColor = new Color(0.95f, 0.91f, 0.82f, 1f);
-        private static readonly Color SubTextColor = new Color(0.76f, 0.70f, 0.60f, 1f);
+        private static readonly Color SubTextColor = new Color(0.94f, 0.77f, 0.49f, 1f);
 
         [MenuItem("Bureau/Create Staff Order Menu")]
         public static void CreateStaffOrderMenu()
@@ -117,8 +117,9 @@ namespace UI.StaffOrders.Editor
             layout.preferredHeight = ItemHeight;
 
             var label = CreateText("Label", root.transform, font, 16f, TextColor, FontStyles.Normal);
-            label.alignment = TextAlignmentOptions.MidlineLeft;
-            Stretch(label.rectTransform, 10f, 2f);
+            label.alignment = TextAlignmentOptions.Left;
+            label.textWrappingMode = TextWrappingModes.Normal;
+            Stretch(label.rectTransform, 14f, 2f);
 
             var item = root.AddComponent<StaffOrderMenuItemUI>();
             SetReference(item, "button", button);
@@ -147,9 +148,11 @@ namespace UI.StaffOrders.Editor
             panelRect.pivot = new Vector2(0f, 1f);
             panelRect.sizeDelta = new Vector2(PanelWidth, 0f);
             panel.AddComponent<Image>().color = PanelColor;
+            // Перехватываем клики по шапке и отступам до родительской кнопки закрытия.
+            panel.AddComponent<UnityEngine.EventSystems.EventTrigger>();
             var panelLayout = panel.AddComponent<VerticalLayoutGroup>();
-            panelLayout.padding = new RectOffset(6, 6, 6, 6);
-            panelLayout.spacing = 4f;
+            panelLayout.padding = new RectOffset(8, 8, 8, 8);
+            panelLayout.spacing = 8f;
             SetChildControl(panelLayout);
             panel.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
@@ -214,8 +217,11 @@ namespace UI.StaffOrders.Editor
             SetChildControl(infoLayout);
             info.AddComponent<LayoutElement>().flexibleWidth = 1f;
 
-            nameText = CreateText("Name", info.transform, font, 17f, TextColor, FontStyles.Bold);
-            roleText = CreateText("Role", info.transform, font, 14f, SubTextColor, FontStyles.Italic);
+            nameText = CreateText("Name", info.transform, font, 19f, TextColor, FontStyles.Bold);
+            nameText.textWrappingMode = TextWrappingModes.Normal;
+            nameText.alignment = TextAlignmentOptions.Left;
+            nameText.gameObject.AddComponent<LayoutElement>().preferredHeight = 44f;
+            roleText = CreateText("Role", info.transform, font, 15f, SubTextColor, FontStyles.Normal);
             return portrait;
         }
 
@@ -291,6 +297,9 @@ namespace UI.StaffOrders.Editor
             var text = CreateUIObject(name, parent).AddComponent<TextMeshProUGUI>();
             if (font != null) text.font = font;
             text.fontSize = size;
+            text.fontSizeMin = 12f;
+            text.fontSizeMax = size;
+            text.enableAutoSizing = true;
             text.color = color;
             text.fontStyle = style;
             text.raycastTarget = false;
